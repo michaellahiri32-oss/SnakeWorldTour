@@ -1,6 +1,7 @@
 /* Caches the whole game on first load so it runs with no connection at all.
-   Bump CACHE when you change index.html, or phones will keep the old copy. */
-const CACHE = 'snake-world-tour-v1';
+   BUMP THIS VERSION whenever index.html changes, or installed phones will keep
+   serving the copy they already have. v2 = the 24-city release. */
+const CACHE = 'snake-world-tour-v2';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png'

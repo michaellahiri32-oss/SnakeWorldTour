@@ -10,6 +10,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overflow:hidden;background:#081428;color:#e8f0fb;
@@ -69,6 +74,7 @@
   .btn.ghost{background:transparent;border:1px solid #2b4a7a;color:#9db4d6;padding:10px 22px;font-size:13px;
     box-shadow:none}
   .btn.gold{background:linear-gradient(180deg,#fbd24e,#e8960c);color:#3a2405;box-shadow:0 3px 0 #a86a08}
+  .tourbtn.on{border-color:#8ede3f;color:#cfeeae}
   .btn.gold:active{box-shadow:0 1px 0 #a86a08}
   #dqNo{font-size:11px;font-weight:800;letter-spacing:.18em;color:#f5b301}
   #dqStreak{font-size:12px;font-weight:800;letter-spacing:.06em;color:#8ede3f}
@@ -129,7 +135,10 @@
       <button class="btn" id="btnPlay">Play</button>
       <button class="btn gold" id="btnDaily">Daily challenge</button>
       <div class="hint" id="dailySub"></div>
-      <button class="btn ghost" id="btnMap">World map</button>
+      <div class="toggles">
+        <button class="btn ghost tourbtn" id="btnWorld">World Tour</button>
+        <button class="btn ghost tourbtn" id="btnUK">UK Tour</button>
+      </div>
       <div class="toggles">
         <button class="btn ghost" id="btnSoundHome">Sound: on</button>
         <button class="btn ghost" id="btnHapticsHome">Vibration: on</button>
@@ -391,6 +400,7 @@ const SFX = (() => {
       noise({ freq: 600, to: 4000, dur: 0.22, filter: 'bandpass', gain: 0.12 });
     },
     ice() { noise({ freq: 3000, to: 900, dur: 0.3, filter: 'highpass', gain: 0.07 }); },
+    flow() { noise({ freq: 1500, to: 320, dur: 0.22, filter: 'lowpass', gain: 0.09 }); },
     ring() {
       tone({ freq: 95, to: 45, dur: 0.4, type: 'sine', gain: 0.34 });
       noise({ freq: 500, to: 90, dur: 0.35, gain: 0.16 });
@@ -511,7 +521,7 @@ const COLS = 15, ROWS = 25;   // portrait-friendly aspect; boards scale to fit a
 --------------------------------------------------------------------------- */
 const LEVELS = [
   {
-    city: 'Paris', country: 'France', landmark: 'Eiffel Tower',
+    tour: 'world', city: 'Paris', country: 'France', landmark: 'Eiffel Tower',
     blurb: 'Edges wrap — slip off one side, return on the other.',
     accent: '#f2c14e', wall: '#6b5c37', map: [0.43, 0.26],
     cols: COLS, rows: ROWS, wrap: true, goal: 10, baseSpeed: 150,
@@ -533,7 +543,7 @@ const LEVELS = [
     hazards: []
   },
   {
-    city: 'London', country: 'UK', landmark: 'Big Ben',
+    tour: 'world', city: 'London', country: 'UK', landmark: 'Big Ben',
     blurb: 'Buses run the length of the city. Do not be on the road.',
     accent: '#6ea8dc', wall: '#3f5875', map: [0.35, 0.15],
     cols: COLS, rows: ROWS, wrap: false, goal: 12, baseSpeed: 148,
@@ -560,7 +570,7 @@ const LEVELS = [
     ]
   },
   {
-    city: 'Rome', country: 'Italy', landmark: 'The Colosseum',
+    tour: 'world', city: 'Rome', country: 'Italy', landmark: 'The Colosseum',
     blurb: 'The arena gates alternate. One side is always open.',
     accent: '#e2725b', wall: '#6d4737', map: [0.47, 0.40],
     cols: COLS, rows: ROWS, wrap: false, goal: 14, baseSpeed: 146,
@@ -582,7 +592,7 @@ const LEVELS = [
     ]
   },
   {
-    city: 'Istanbul', country: 'Türkiye', landmark: 'Hagia Sophia',
+    tour: 'world', city: 'Istanbul', country: 'Türkiye', landmark: 'Hagia Sophia',
     blurb: 'Two shores, two ferries. Step into one, step out of the other.',
     accent: '#2dd4bf', wall: '#35625d', map: [0.60, 0.30],
     cols: COLS, rows: ROWS, wrap: false, goal: 14, baseSpeed: 144,
@@ -599,7 +609,7 @@ const LEVELS = [
     portals: [[[4, 4], [10, 19]], [[10, 4], [4, 19]]]
   },
   {
-    city: 'Cairo', country: 'Egypt', landmark: 'The Pyramids',
+    tour: 'world', city: 'Cairo', country: 'Egypt', landmark: 'The Pyramids',
     blurb: 'A wall of sand walks across the desert. Stay ahead of it.',
     accent: '#d9c8a0', wall: '#635c4c', map: [0.54, 0.51],
     cols: COLS, rows: ROWS, wrap: false, goal: 16, baseSpeed: 142,
@@ -613,7 +623,7 @@ const LEVELS = [
     ]
   },
   {
-    city: 'Dubai', country: 'UAE', landmark: 'Burj Khalifa',
+    tour: 'world', city: 'Dubai', country: 'UAE', landmark: 'Burj Khalifa',
     blurb: 'The tallest tower in the world, and the desert either side of it.',
     accent: '#f0b429', wall: '#6b5738', map: [0.68, 0.47],
     cols: COLS, rows: ROWS, wrap: false, goal: 18, baseSpeed: 140,
@@ -634,7 +644,7 @@ const LEVELS = [
     ]
   },
   {
-    city: 'Moscow', country: 'Russia', landmark: "St Basil's Cathedral",
+    tour: 'world', city: 'Moscow', country: 'Russia', landmark: "St Basil's Cathedral",
     blurb: 'The river is frozen. You cannot turn while you are sliding on ice.',
     accent: '#7dd3fc', wall: '#3d5d73', map: [0.63, 0.13],
     cols: COLS, rows: ROWS, wrap: false, goal: 18, baseSpeed: 138,
@@ -653,7 +663,7 @@ const LEVELS = [
     ice: (() => { const w = []; block(1, 14, 5, 3, w); block(9, 18, 5, 3, w); return w; })()
   },
   {
-    city: 'Beijing', country: 'China', landmark: 'The Great Wall',
+    tour: 'world', city: 'Beijing', country: 'China', landmark: 'The Great Wall',
     blurb: 'The wall winds across the map. Find the gap, then commit.',
     accent: '#94a3b8', wall: '#48556a', map: [0.80, 0.32],
     cols: COLS, rows: ROWS, wrap: false, goal: 20, baseSpeed: 136,
@@ -670,7 +680,7 @@ const LEVELS = [
     ]
   },
   {
-    city: 'Tokyo', country: 'Japan', landmark: 'Tokyo Tower',
+    tour: 'world', city: 'Tokyo', country: 'Japan', landmark: 'Tokyo Tower',
     blurb: 'Cross at Shibuya when the lights allow. Mind the train.',
     accent: '#f472b6', wall: '#6b4062', map: [0.91, 0.27],
     cols: COLS, rows: ROWS, wrap: false, goal: 20, baseSpeed: 134,
@@ -698,7 +708,7 @@ const LEVELS = [
     ]
   },
   {
-    city: 'Sydney', country: 'Australia', landmark: 'Opera House & Harbour Bridge',
+    tour: 'world', city: 'Sydney', country: 'Australia', landmark: 'Opera House & Harbour Bridge',
     blurb: 'Ferries cross the harbour between the bridge and the sails.',
     accent: '#e2e8f0', wall: '#59647a', map: [0.89, 0.78],
     cols: COLS, rows: ROWS, wrap: false, goal: 22, baseSpeed: 132,
@@ -718,7 +728,7 @@ const LEVELS = [
     ]
   },
   {
-    city: 'Rio de Janeiro', country: 'Brazil', landmark: 'Christ the Redeemer',
+    tour: 'world', city: 'Rio de Janeiro', country: 'Brazil', landmark: 'Christ the Redeemer',
     blurb: 'The crowd closes in. The statue does not move.',
     accent: '#fb923c', wall: '#6b4e38', map: [0.30, 0.74],
     cols: COLS, rows: ROWS, wrap: false, goal: 22, baseSpeed: 130,
@@ -737,7 +747,7 @@ const LEVELS = [
     hazards: [], collapse: { every: 4, max: 2 }
   },
   {
-    city: 'New York', country: 'USA', landmark: 'Manhattan',
+    tour: 'world', city: 'New York', country: 'USA', landmark: 'Manhattan',
     blurb: 'The grid, at speed, with the traffic running. Last stop.',
     accent: '#a78bfa', wall: '#554d7c', map: [0.16, 0.32],
     cols: COLS, rows: ROWS, wrap: false, goal: 24, baseSpeed: 126,
@@ -754,6 +764,202 @@ const LEVELS = [
       { type: 'bar', orient: 'v', len: 3, from: [4, 1], to: [4, 19], period: 160 },
       { type: 'bar', orient: 'v', len: 3, from: [10, 19], to: [10, 1], period: 160 }
     ]
+  }
+,
+  /* ---------------------------------------------------------------------
+     THE UK TOUR — south to north. Two new ideas run through it: rivers that
+     carry you a cell downstream, and fog that hides the board but never you.
+     Water is always a crossing rather than a destination, so the apple never
+     sits somewhere the current would sweep you straight past.
+  --------------------------------------------------------------------- */
+  {
+    tour: 'uk', city: 'Brighton', country: 'England', landmark: 'Palace Pier',
+    blurb: 'The sea runs west along the shore. The pier is the dry way across.',
+    accent: '#60a5fa', wall: '#2f4a6b', map: [0.80, 0.94],
+    cols: COLS, rows: ROWS, wrap: false, goal: 12, baseSpeed: 150,
+    walls: art(5, 21, ['#####', '#####']),          // the pavilion at the pier head
+    hazards: [],
+    flow: [river(0, 16, 6, 19, -1, 0), river(9, 16, 14, 19, -1, 0)]
+  },
+  {
+    tour: 'uk', city: 'Bath', country: 'England', landmark: 'The Royal Crescent',
+    blurb: 'A Georgian curve, and a Roman bath that pushes you east.',
+    accent: '#e8d5a3', wall: '#5c5340', map: [0.52, 0.88],
+    cols: COLS, rows: ROWS, wrap: false, goal: 13, baseSpeed: 148,
+    walls: art(1, 6, [
+      '   #######   ',
+      ' ###     ### ',
+      '##         ##'
+    ]),
+    hazards: [],
+    flow: [river(4, 18, 10, 20, 1, 0)]
+  },
+  {
+    tour: 'uk', city: 'Oxford', country: 'England', landmark: 'Radcliffe Camera',
+    blurb: 'Mind the bicycles. They do not stop for anyone.',
+    accent: '#8fa8e8', wall: '#3b4566', map: [0.70, 0.84],
+    cols: COLS, rows: ROWS, wrap: false, goal: 14, baseSpeed: 146,
+    walls: art(2, 6, [
+      '    ###    ',
+      '  #######  ',
+      ' ######### ',
+      ' ######### ',
+      ' ######### ',
+      '###########'
+    ]),
+    hazards: [
+      { type: 'bar', orient: 'h', len: 3, from: [0, 16], to: [12, 16], period: 150 },
+      { type: 'bar', orient: 'h', len: 3, from: [12, 20], to: [0, 20], period: 150 }
+    ]
+  },
+  {
+    tour: 'uk', city: 'Cambridge', country: 'England', landmark: "King's College Chapel",
+    blurb: 'The Cam runs south. Cross it and it takes you with it.',
+    accent: '#6ee7d7', wall: '#2d5450', map: [0.86, 0.78],
+    cols: COLS, rows: ROWS, wrap: false, goal: 15, baseSpeed: 144,
+    walls: art(2, 5, [
+      ' #  #  #  #',
+      '###########',
+      '###########',
+      '###########'
+    ]),
+    hazards: [],
+    flow: [river(10, 12, 11, 21, 0, 1)]
+  },
+  {
+    tour: 'uk', city: 'Stockport', country: 'England', landmark: 'The Viaduct',
+    blurb: 'Twenty-seven arches. Three you can use, and one has the Mersey in it.',
+    accent: '#c4705a', wall: '#5a382e', map: [0.66, 0.70],
+    cols: COLS, rows: ROWS, wrap: false, goal: 16, baseSpeed: 142,
+    walls: (() => {
+      const w = [], arch = new Set([5, 6, 12, 13, 19, 20]);
+      for (const x of [7, 8]) for (let y = 0; y < ROWS; y++) if (!arch.has(y)) w.push([x, y]);
+      return w;
+    })(),
+    hazards: [],
+    flow: [river(0, 12, 14, 13, 1, 0)]
+  },
+  {
+    tour: 'uk', city: 'Manchester', country: 'England', landmark: 'The Town Hall',
+    blurb: 'Rain sweeps across the city. You will have to remember what was there.',
+    accent: '#f0a63c', wall: '#5c4524', map: [0.60, 0.59],
+    cols: COLS, rows: ROWS, wrap: false, goal: 16, baseSpeed: 142,
+    walls: art(4, 5, [
+      '   #   ',
+      '  ###  ',
+      '  ###  ',
+      '  ###  ',
+      ' ##### ',
+      ' ##### ',
+      '#######',
+      '#######'
+    ]),
+    hazards: [],
+    fog: { orient: 'v', size: 5, from: [0, 0], to: [10, 0], period: 220 }
+  },
+  {
+    tour: 'uk', city: 'Chester', country: 'England', landmark: 'The City Walls',
+    blurb: 'A complete circuit. The east and west gates take turns.',
+    accent: '#b8d36a', wall: '#45512e', map: [0.44, 0.71],
+    cols: COLS, rows: ROWS, wrap: false, goal: 17, baseSpeed: 140,
+    walls: (() => {
+      const w = [];
+      for (let x = 2; x <= 12; x++) {
+        if (x !== 6 && x !== 7) w.push([x, 6]);
+        if (x !== 7 && x !== 8) w.push([x, 18]);
+      }
+      for (let y = 7; y <= 17; y++) {
+        if (y !== 11 && y !== 12) { w.push([2, y]); w.push([12, y]); }
+      }
+      return w;
+    })(),
+    hazards: [
+      { type: 'gate', cells: [[2, 11], [2, 12]], period: 30, offset: 0, duty: 0.5 },
+      { type: 'gate', cells: [[12, 11], [12, 12]], period: 30, offset: 15, duty: 0.5 }
+    ]
+  },
+  {
+    tour: 'uk', city: 'Liverpool', country: 'England', landmark: 'The Liver Building',
+    blurb: 'The Mersey runs east, and the ferry does not give way.',
+    accent: '#c084fc', wall: '#473a5e', map: [0.44, 0.60],
+    cols: COLS, rows: ROWS, wrap: false, goal: 18, baseSpeed: 138,
+    walls: art(3, 4, [
+      ' #     # ',
+      ' ##   ## ',
+      ' ####### ',
+      '#########',
+      '#########'
+    ]),
+    hazards: [
+      { type: 'bar', orient: 'h', len: 3, from: [0, 17], to: [12, 17], period: 170 }
+    ],
+    flow: [river(0, 16, 14, 19, 1, 0)]
+  },
+  {
+    tour: 'uk', city: 'York', country: 'England', landmark: 'York Minster',
+    blurb: 'The Shambles: narrow streets, and not many ways through.',
+    accent: '#a3b8c9', wall: '#3c4a56', map: [0.74, 0.55],
+    cols: COLS, rows: ROWS, wrap: false, goal: 18, baseSpeed: 138,
+    walls: (() => {
+      const w = art(2, 3, [
+        ' ##  #  ## ',
+        ' ##  #  ## ',
+        ' ######### ',
+        ' ######### ',
+        '###########'
+      ]);
+      hline(2, 9, 12, w); hline(5, 12, 16, w); hline(2, 9, 20, w);
+      return w;
+    })(),
+    hazards: []
+  },
+  {
+    tour: 'uk', city: 'Newcastle', country: 'England', landmark: 'The Tyne Bridge',
+    blurb: 'A wide river running east, and two bridges across it.',
+    accent: '#ef8354', wall: '#5a3728', map: [0.66, 0.44],
+    cols: COLS, rows: ROWS, wrap: false, goal: 19, baseSpeed: 136,
+    // the arch has to reach the water or it reads as floating blocks
+    walls: art(0, 8, [
+      '   #####   ',
+      '  ##   ##  ',
+      ' ##     ## ',
+      ' #       # ',
+      ' #       # '
+    ]),
+    hazards: [],
+    flow: [river(0, 13, 2, 17, 1, 0), river(5, 13, 9, 17, 1, 0), river(12, 13, 14, 17, 1, 0)]
+  },
+  {
+    tour: 'uk', city: 'Edinburgh', country: 'Scotland', landmark: 'Edinburgh Castle',
+    blurb: 'The haar rolls in off the Forth and takes the city with it.',
+    accent: '#d8b4fe', wall: '#4a3a5c', map: [0.52, 0.31],
+    cols: COLS, rows: ROWS, wrap: false, goal: 20, baseSpeed: 134,
+    walls: art(2, 6, [
+      ' #  #  #  #',
+      '###########',
+      '###########',
+      ' ######### ',
+      '  #######  '
+    ]),
+    hazards: [],
+    fog: { orient: 'h', size: 6, from: [0, 1], to: [0, 18], period: 250 }
+  },
+  {
+    tour: 'uk', city: 'Glasgow', country: 'Scotland', landmark: 'The Finnieston Crane',
+    blurb: 'The Clyde, the weather and no time to think. Last stop.',
+    accent: '#38bdf8', wall: '#2a4660', map: [0.33, 0.33],
+    cols: COLS, rows: ROWS, wrap: false, goal: 22, baseSpeed: 128,
+    walls: art(3, 5, [
+      '#########',
+      '   ###   ',
+      '   ###   ',
+      '   ###   ',
+      '  #####  ',
+      ' ####### '
+    ]),
+    hazards: [],
+    flow: [river(0, 15, 5, 18, 1, 0), river(8, 15, 14, 18, 1, 0)],
+    fog: { orient: 'v', size: 4, from: [11, 0], to: [0, 0], period: 200 }
   }
 ];
 
@@ -784,12 +990,26 @@ let reachSet = new Set();
 let iceSet = new Set();
 let portalMap = new Map();     // "x,y" -> [x,y] destination
 let portalPairs = [];
+let flowMap = new Map();       // "x,y" -> [dx,dy] river current
 let warnRing = -1;
 let particles = [], shake = 0, foodPulse = 0;
 
 let acc = 0, lastTime = 0, tickMs = 150;
 
-let progress = Store.get('swt_progress', { unlocked: 1, best: {}, cleared: {} });
+const TOURS = { world: 'World Tour', uk: 'UK Tour' };
+let currentTour = Store.get('swt_tour', 'world');
+
+let progress = Store.get('swt_progress', { unlocked: { world: 1, uk: 1 }, best: {}, cleared: {} });
+// saves from the world-tour-only release stored a single number
+if (typeof progress.unlocked === 'number') progress.unlocked = { world: progress.unlocked, uk: 1 };
+if (!progress.unlocked || typeof progress.unlocked !== 'object') progress.unlocked = { world: 1, uk: 1 };
+for (const t of Object.keys(TOURS)) if (!progress.unlocked[t]) progress.unlocked[t] = 1;
+
+/* Levels keep one flat list — the daily challenge draws from every city in the
+   game — but each tour has its own route, map and unlock progress. */
+const tourList = t => LEVELS.reduce((a, l, i) => (l.tour === t && a.push(i), a), []);
+const tourPos  = i => tourList(LEVELS[i].tour).indexOf(i);        // position within its own tour
+const isUnlocked = i => tourPos(i) < progress.unlocked[LEVELS[i].tour];
 
 /* ---------- layout ---------- */
 function resize() {
@@ -826,6 +1046,33 @@ function buildWalls() {
     portalMap.set(key(a[0], a[1]), b);
     portalMap.set(key(b[0], b[1]), a);
   }
+
+  flowMap = new Map();
+  for (const band of (L.flow || []))
+    for (const [x, y] of band.cells) flowMap.set(key(x, y), band.dir);
+}
+
+/* A rectangular stretch of moving water. dir is the direction it carries you. */
+function river(x1, y1, x2, y2, dx, dy) {
+  const cells = [];
+  for (let x = x1; x <= x2; x++) for (let y = y1; y <= y2; y++) cells.push([x, y]);
+  return { cells, dir: [dx, dy] };
+}
+
+/* Cells hidden by the fog bank at tick t. Purely visual — fog never kills. */
+function fogCells(t) {
+  const set = new Set();
+  const f = L.fog;
+  if (!f) return set;
+  const p = ((t % f.period) + f.period) % f.period / f.period;
+  const tri = p < 0.5 ? p * 2 : (1 - p) * 2;
+  const x = Math.round(f.from[0] + (f.to[0] - f.from[0]) * tri);
+  const y = Math.round(f.from[1] + (f.to[1] - f.from[1]) * tri);
+  for (let i = 0; i < f.size; i++) {
+    if (f.orient === 'h') { for (let c = 0; c < L.cols; c++) set.add(key(c, y + i)); }
+    else { for (let r = 0; r < L.rows; r++) set.add(key(x + i, r)); }
+  }
+  return set;
 }
 
 function ringCells(r) {
@@ -925,7 +1172,9 @@ function placeFood() {
   for (let x = 0; x < L.cols; x++) for (let y = 0; y < L.rows; y++) {
     const k = key(x, y);
     if (taken.has(k) || wallSet.has(k) || haz.has(k) || doomed.has(k)) continue;
-    if (!reachSet.has(k) || portalMap.has(k)) continue;      // never strand or hide the apple
+    // never strand the apple, hide it in a ferry, or drop it where the current
+    // would sweep you straight past it
+    if (!reachSet.has(k) || portalMap.has(k) || flowMap.has(k)) continue;
     free.push({ x, y });
   }
   if (!free.length) { food = { x: -1, y: -1 }; return; }
@@ -957,7 +1206,7 @@ function startLevel(i, keepEndless, isDaily) {
         let clear = true;
         for (let i2 = 0; i2 < 5; i2++) {
           const k = key(x + i2, y);
-          if (wallSet.has(k) || iceSet.has(k) || portalMap.has(k) ||
+          if (wallSet.has(k) || iceSet.has(k) || portalMap.has(k) || flowMap.has(k) ||
               (avoidHazards && hazSoon.has(k))) { clear = false; break; }
         }
         if (clear) return { x: x + 2, y };
@@ -1020,7 +1269,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
   } else if (k === 'enter' && state === S.MENU) {
     if (screen === 'home') startLevel(nextCity(), false);
-    else if (selIndex < progress.unlocked) startLevel(selIndex, false);
+    else if (isUnlocked(selIndex)) startLevel(selIndex, false);
   }
 });
 
@@ -1129,38 +1378,46 @@ function step() {
   const exit = portalMap.get(key(nx, ny));
   if (exit) { nx = exit[0]; ny = exit[1]; SFX.portal(); Buzz.light(); }
 
-  const k = key(nx, ny);
-  if (wallSet.has(k)) return die('You hit a wall');
+  const r1 = advance(nx, ny);
+  if (r1 !== 'ok') return;
 
-  const hazardSet = hazardCells(tick);
-  if (hazardSet.has(k)) return die('A hazard caught you');
+  /* Moving water carries you one extra cell. Swimming straight into the current
+     costs you the push instead of killing you — otherwise heading upstream would
+     put your head back on your own neck, which is a death you cannot see coming. */
+  const f = flowMap.get(key(nx, ny));
+  if (f && !(dir.x === -f[0] && dir.y === -f[1])) {
+    let fx = nx + f[0], fy = ny + f[1];
+    let blocked = false;
+    if (L.wrap) { fx = (fx + L.cols) % L.cols; fy = (fy + L.rows) % L.rows; }
+    else if (fx < 0 || fy < 0 || fx >= L.cols || fy >= L.rows) blocked = true;
 
-  const eating = (nx === food.x && ny === food.y);
-  const body = eating ? snake : snake.slice(0, -1);   // tail vacates unless growing
-  if (body.some(s => s.x === nx && s.y === ny)) return die('You bit yourself');
-
-  snake.unshift({ x: nx, y: ny });
-  if (!eating) snake.pop();
-  else {
-    apples++;
-    score += 10 + Math.floor(apples / 3) * 2;
-    foodPulse = 1;
-    SFX.eat(apples); Buzz.light();
-    burst(nx, ny);
-    shake = Math.min(shake + 3, 7);
-    tickMs = Math.max(70, L.baseSpeed - apples * 2.6);
-
-    if (L.collapse && rings < L.collapse.max) {
-      const m = apples % L.collapse.every;
-      if (m === 0) { addRing(rings); rings++; warnRing = -1; shake = 8; SFX.ring(); Buzz.medium(); }
-      else if (m === L.collapse.every - 1) warnRing = rings;   // telegraph one apple ahead
+    if (!blocked) {
+      const px = portalMap.get(key(fx, fy));
+      if (px) { fx = px[0]; fy = px[1]; }
+      const fk = key(fx, fy);
+      /* The current is a force, not a trap: if it cannot put you somewhere
+         legal it simply does not push. You wash up against the bank instead of
+         dying to a shove you never chose. Every death in water is then the
+         result of your own move, exactly as on dry land. */
+      if (wallSet.has(fk) || hazardCells(tick).has(fk)) blocked = true;
+      else {
+        // the tail only counts as solid if it is not about to vacate, which it
+        // does not when the cell you are being pushed onto holds the apple
+        const growing = (fx === food.x && fy === food.y);
+        const occupied = growing ? snake : snake.slice(0, -1);
+        if (occupied.some(s => s.x === fx && s.y === fy)) blocked = true;
+      }
     }
-    if (!endless && apples >= L.goal) return clearLevel();
-    placeFood();
+
+    if (!blocked) {
+      if (portalMap.has(key(nx + f[0], ny + f[1]))) SFX.portal();
+      SFX.flow();
+      if (advance(fx, fy) !== 'ok') return;
+    }
   }
 
   // sliding onto ice announces itself
-  if (iceSet.size && iceSet.has(key(nx, ny)) && !iceSet.has(key(head.x, head.y))) SFX.ice();
+  if (iceSet.size && iceSet.has(key(snake[0].x, snake[0].y)) && !iceSet.has(key(head.x, head.y))) SFX.ice();
 
   promotePending();
 
@@ -1172,6 +1429,38 @@ function step() {
   for (const s of snake) if (wallSet.has(key(s.x, s.y))) return die('The walls closed in');
 
   syncHud();
+}
+
+/* Commit a single cell of movement, with every collision rule applied.
+   Returns 'dead', 'clear' or 'ok'. Called twice in a tick on moving water. */
+function advance(nx, ny) {
+  const k = key(nx, ny);
+  if (wallSet.has(k)) { die('You hit a wall'); return 'dead'; }
+  if (hazardCells(tick).has(k)) { die('A hazard caught you'); return 'dead'; }
+
+  const eating = (nx === food.x && ny === food.y);
+  const body = eating ? snake : snake.slice(0, -1);   // tail vacates unless growing
+  if (body.some(s => s.x === nx && s.y === ny)) { die('You bit yourself'); return 'dead'; }
+
+  snake.unshift({ x: nx, y: ny });
+  if (!eating) { snake.pop(); return 'ok'; }
+
+  apples++;
+  score += 10 + Math.floor(apples / 3) * 2;
+  foodPulse = 1;
+  SFX.eat(apples); Buzz.light();
+  burst(nx, ny);
+  shake = Math.min(shake + 3, 7);
+  tickMs = Math.max(70, L.baseSpeed - apples * 2.6);
+
+  if (L.collapse && rings < L.collapse.max) {
+    const m = apples % L.collapse.every;
+    if (m === 0) { addRing(rings); rings++; warnRing = -1; shake = 8; SFX.ring(); Buzz.medium(); }
+    else if (m === L.collapse.every - 1) warnRing = rings;   // telegraph one apple ahead
+  }
+  if (!endless && apples >= L.goal) { clearLevel(); return 'clear'; }
+  placeFood();
+  return 'ok';
 }
 
 function burst(x, y) {
@@ -1204,15 +1493,19 @@ function clearLevel() {
   const bk = 'L' + levelIndex;
   if (!progress.best[bk] || score > progress.best[bk]) progress.best[bk] = score;
   progress.cleared[bk] = true;
-  progress.unlocked = Math.max(progress.unlocked, Math.min(levelIndex + 2, LEVELS.length));
+  const list = tourList(L.tour);
+  progress.unlocked[L.tour] = Math.max(progress.unlocked[L.tour],
+                                       Math.min(tourPos(levelIndex) + 2, list.length));
   Store.set('swt_progress', progress);
 
   state = S.CLEAR;
   SFX.stopMusic(); SFX.clear(); Buzz.success();
   document.getElementById('clearScore').textContent = score;
-  const next = LEVELS[levelIndex + 1];
+  const nextIdx = list[tourPos(levelIndex) + 1];
+  const next = nextIdx != null ? LEVELS[nextIdx] : null;
   document.getElementById('clearNext').textContent =
-    next ? 'Next stop · ' + next.city + ', ' + next.country : 'That is the whole tour. Nice flying.';
+    next ? 'Next stop · ' + next.city + ', ' + next.country
+         : 'That is the whole ' + TOURS[L.tour] + '. Nice flying.';
   document.getElementById('btnNext').style.display = next ? '' : 'none';
   show('ovClear');
 }
@@ -1293,6 +1586,34 @@ function draw(alpha) {
     ctx.stroke();
     ctx.restore();
     outline(iceSet, 'rgba(224,242,254,0.7)', 2);
+  }
+
+  // rivers — the direction has to be unmistakable, so chevrons drift downstream
+  if (flowMap.size) {
+    const keys = [...flowMap.keys()];
+    ctx.fillStyle = 'rgba(42,118,196,0.34)';
+    for (const k of keys) {
+      const [x, y] = k.split(',').map(Number);
+      ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+    }
+    outline(new Set(keys), 'rgba(140,205,255,0.45)', 1.5);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(200,235,255,0.6)';
+    ctx.lineWidth = Math.max(1.2, CELL * 0.09);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const drift = ((performance.now() / 900) % 1 - 0.5) * CELL;
+    for (const [k, d] of flowMap) {
+      const [x, y] = k.split(',').map(Number);
+      if ((x + y) % 2) continue;                       // every other cell, or it reads as noise
+      const cx = x * CELL + CELL / 2 + d[0] * drift;
+      const cy = y * CELL + CELL / 2 + d[1] * drift;
+      const a = CELL * 0.18;
+      ctx.beginPath();
+      if (d[0]) { ctx.moveTo(cx - d[0] * a, cy - a); ctx.lineTo(cx, cy); ctx.lineTo(cx - d[0] * a, cy + a); }
+      else      { ctx.moveTo(cx - a, cy - d[1] * a); ctx.lineTo(cx, cy); ctx.lineTo(cx + a, cy - d[1] * a); }
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   // collapsed area — a flat encroaching void, not a field of blocks
@@ -1413,10 +1734,12 @@ function draw(alpha) {
 
   // snake — the logo's green, head bright and tail deep
   const n = snake.length;
-  for (let i = n - 1; i >= 0; i--) {
+  const drawSegment = (i) => {
     const cur = snake[i];
     const prev = prevSnake[i] || cur;
-    const jump = Math.abs(cur.x - prev.x) > 1 || Math.abs(cur.y - prev.y) > 1;
+    // >2 means a wrap or a portal; a 2-cell step is the current carrying you,
+    // and that should glide rather than snap
+    const jump = Math.abs(cur.x - prev.x) > 2 || Math.abs(cur.y - prev.y) > 2;
     const px = jump ? cur.x : lerp(prev.x, cur.x, alpha);
     const py = jump ? cur.y : lerp(prev.y, cur.y, alpha);
 
@@ -1455,7 +1778,40 @@ function draw(alpha) {
       ctx.beginPath(); ctx.arc(ex + ox * 1.3 + sx, ey + oy * 1.3 + sy, pr, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.arc(ex + ox * 1.3 - sx, ey + oy * 1.3 - sy, pr, 0, 7); ctx.fill();
     }
+  };
+
+  for (let i = n - 1; i >= 1; i--) drawSegment(i);
+
+  /* Fog hides the board, not you. The head is drawn after it, so you always know
+     where you are — what you have to remember is the terrain. */
+  if (L.fog) {
+    const hidden = fogCells(tick);
+    if (hidden.size) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(176,196,214,0.93)';
+      for (const k of hidden) {
+        const [x, y] = k.split(',').map(Number);
+        ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      }
+      // soften the leading and trailing edges so it reads as weather
+      ctx.globalCompositeOperation = 'destination-out';
+      const cells = [...hidden].map(k => k.split(',').map(Number));
+      const xs = cells.map(c => c[0]), ys = cells.map(c => c[1]);
+      const x0 = Math.min(...xs) * CELL, x1 = (Math.max(...xs) + 1) * CELL;
+      const y0 = Math.min(...ys) * CELL, y1 = (Math.max(...ys) + 1) * CELL;
+      const vert = L.fog.orient !== 'h';
+      const g = vert ? ctx.createLinearGradient(x0, 0, x1, 0) : ctx.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, 'rgba(0,0,0,1)');
+      g.addColorStop(0.28, 'rgba(0,0,0,0)');
+      g.addColorStop(0.72, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(0,0,0,1)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.restore();
+    }
   }
+
+  if (n) drawSegment(0);
 
   // tap-zone hint: fades in over the "get ready" beat, then away
   if (controls === 'tap' && state === S.PLAY) {
@@ -1518,7 +1874,8 @@ function syncHud() {
   nameEl.style.color = L.accent || '#dbe7f7';
   document.getElementById('uiLevelNo').textContent = daily
     ? 'Daily #' + Daily.dayNumber()
-    : 'Level ' + (levelIndex + 1) + (endless ? ' · endless' : '');
+    : 'Stop ' + (tourPos(levelIndex) + 1) + ' · ' + TOURS[L.tour].replace(' Tour', '')
+      + (endless ? ' · endless' : '');
   const g = document.getElementById('uiGoal');
   if (endless) { g.textContent = apples; g.parentElement.querySelector('.k').textContent = 'Apples'; }
   else { g.textContent = apples + '/' + L.goal; g.parentElement.querySelector('.k').textContent = 'Goal'; }
@@ -1554,27 +1911,44 @@ const WORLD = [
   [[22, 26], [31, 35], [54, 60]], [[22, 25], [32, 34], [55, 59], [61, 62]],
   [[22, 24], [61, 62]], [[22, 24]], [[22, 23]], []
 ];
-const MAP_W = 370, MAP_H = 250, C0 = 6, C1 = 62, R0 = 1, R1 = 26;
+/* Great Britain and Ireland, same dot-matrix trick at national scale. */
+const BRITAIN = [
+  [[9,12]],[[8,13]],[[7,14]],[[6,14]],[[5,15]],[[5,15]],[[6,16]],[[6,16]],
+  [[7,16]],[[7,16]],[[8,17]],[[8,17]],[[8,17]],[[9,17]],[[10,17]],[[10,18]],
+  [[4,8],[10,18]],[[3,9],[10,19]],[[2,9],[11,19]],[[1,9],[11,20]],
+  [[1,9],[11,20]],[[1,9],[11,20]],[[2,9],[12,21]],[[2,8],[12,21]],
+  [[3,8],[11,21]],[[4,7],[11,22]],[[11,22]],[[12,22]],[[13,23]],[[13,23]],
+  [[12,23]],[[11,22]],[[10,21]],[[9,19]],[[9,16]],[[9,13]]
+];
+
+const MAPS = {
+  world: { data: WORLD,   W: 370, H: 250, C0: 6, C1: 62, R0: 1, R1: 26, aspect: '37/25', r: 1.9, vx: 8, vy: 5 },
+  uk:    { data: BRITAIN, W: 300, H: 400, C0: 0, C1: 25, R0: 0, R1: 36, aspect: '3/4',   r: 2.6, vx: 5, vy: 7 }
+};
 
 function buildMap() {
+  const M = MAPS[currentTour];
+  const MAP_W = M.W, MAP_H = M.H;
   const svg = document.getElementById('worldSvg');
   const NS = 'http://www.w3.org/2000/svg';
   svg.innerHTML = '';
+  svg.setAttribute('viewBox', `0 0 ${MAP_W} ${MAP_H}`);
+  document.getElementById('mapWrap').style.aspectRatio = M.aspect;
 
   // graticule, like the globe on the icon
   const grid = document.createElementNS(NS, 'g');
   grid.setAttribute('stroke', '#3d6ea8');
   grid.setAttribute('stroke-width', '0.5');
   grid.setAttribute('opacity', '0.35');
-  for (let i = 1; i < 8; i++) {
+  for (let i = 1; i < M.vx; i++) {
     const v = document.createElementNS(NS, 'line');
-    v.setAttribute('x1', MAP_W / 8 * i); v.setAttribute('x2', MAP_W / 8 * i);
+    v.setAttribute('x1', MAP_W / M.vx * i); v.setAttribute('x2', MAP_W / M.vx * i);
     v.setAttribute('y1', 0); v.setAttribute('y2', MAP_H);
     grid.appendChild(v);
   }
-  for (let i = 1; i < 5; i++) {
+  for (let i = 1; i < M.vy; i++) {
     const hl = document.createElementNS(NS, 'line');
-    hl.setAttribute('y1', MAP_H / 5 * i); hl.setAttribute('y2', MAP_H / 5 * i);
+    hl.setAttribute('y1', MAP_H / M.vy * i); hl.setAttribute('y2', MAP_H / M.vy * i);
     hl.setAttribute('x1', 0); hl.setAttribute('x2', MAP_W);
     grid.appendChild(hl);
   }
@@ -1584,13 +1958,13 @@ function buildMap() {
   const dots = document.createElementNS(NS, 'g');
   dots.setAttribute('fill', '#3f8f4a');
   dots.setAttribute('opacity', '0.85');
-  for (let r = R0; r <= R1; r++) {
-    for (const [a, b] of (WORLD[r] || [])) {
-      for (let c = Math.max(a, C0); c <= Math.min(b, C1); c++) {
+  for (let r = M.R0; r <= M.R1; r++) {
+    for (const [a, b] of (M.data[r] || [])) {
+      for (let c = Math.max(a, M.C0); c <= Math.min(b, M.C1); c++) {
         const el = document.createElementNS(NS, 'circle');
-        el.setAttribute('cx', ((c - C0) / (C1 - C0) * MAP_W).toFixed(1));
-        el.setAttribute('cy', ((r - R0) / (R1 - R0) * MAP_H).toFixed(1));
-        el.setAttribute('r', '1.9');
+        el.setAttribute('cx', ((c - M.C0) / (M.C1 - M.C0) * MAP_W).toFixed(1));
+        el.setAttribute('cy', ((r - M.R0) / (M.R1 - M.R0) * MAP_H).toFixed(1));
+        el.setAttribute('r', String(M.r));
         dots.appendChild(el);
       }
     }
@@ -1598,7 +1972,8 @@ function buildMap() {
   svg.appendChild(dots);
 
   // dashed route through the tour, in order
-  const path = LEVELS.map(l => `${(l.map[0] * MAP_W).toFixed(1)},${(l.map[1] * MAP_H).toFixed(1)}`).join(' ');
+  const path = tourList(currentTour)
+    .map(i => `${(LEVELS[i].map[0] * MAP_W).toFixed(1)},${(LEVELS[i].map[1] * MAP_H).toFixed(1)}`).join(' ');
   const route = document.createElementNS(NS, 'polyline');
   route.setAttribute('points', path);
   route.setAttribute('fill', 'none');
@@ -1613,14 +1988,15 @@ function buildMap() {
 function buildPins() {
   const wrap = document.getElementById('pins');
   wrap.innerHTML = '';
-  LEVELS.forEach((lv, i) => {
-    const locked = i >= progress.unlocked;
+  tourList(currentTour).forEach((i, pos) => {
+    const lv = LEVELS[i];
+    const locked = !isUnlocked(i);
     const b = document.createElement('button');
     b.className = 'pin' + (locked ? ' locked' : '') + (progress.cleared['L' + i] ? ' cleared' : '')
       + (i === selIndex ? ' sel' : '');
     b.style.left = (lv.map[0] * 100) + '%';
     b.style.top = (lv.map[1] * 100) + '%';
-    b.innerHTML = `<i>${i + 1}</i>`;
+    b.innerHTML = `<i>${pos + 1}</i>`;
     b.setAttribute('aria-label', lv.city);
     b.onclick = () => { SFX.unlock(); SFX.ui(); selectCity(i); };
     wrap.appendChild(b);
@@ -1630,15 +2006,17 @@ function buildPins() {
 function selectCity(i) {
   selIndex = i;
   const lv = LEVELS[i];
-  const locked = i >= progress.unlocked;
+  const locked = !isUnlocked(i);
+  const pos = tourPos(i);
+  const list = tourList(lv.tour);
   const best = progress.best['L' + i] || 0;
-  document.getElementById('ccMeta').textContent = 'LEVEL ' + (i + 1) + ' · ' + lv.country.toUpperCase();
+  document.getElementById('ccMeta').textContent = 'STOP ' + (pos + 1) + ' · ' + lv.country.toUpperCase();
   const cityEl = document.getElementById('ccCity');
   cityEl.textContent = lv.city;
   cityEl.style.color = locked ? '#5f7699' : lv.accent;
   document.getElementById('ccLandmark').textContent = lv.landmark;
   document.getElementById('ccBlurb').textContent = locked
-    ? 'Clear ' + LEVELS[i - 1].city + ' to unlock this stop.'
+    ? 'Clear ' + LEVELS[list[pos - 1]].city + ' to unlock this stop.'
     : lv.blurb;
   document.getElementById('ccBest').textContent = best ? 'BEST ' + best : '';
   const play = document.getElementById('ccPlay');
@@ -1697,11 +2075,11 @@ function shareDaily() {
 }
 
 /* the city the tour is up to: first unlocked one not yet cleared */
-function nextCity() {
-  for (let i = 0; i < Math.min(progress.unlocked, LEVELS.length); i++) {
-    if (!progress.cleared['L' + i]) return i;
-  }
-  return Math.min(progress.unlocked - 1, LEVELS.length - 1);
+function nextCity(tour) {
+  const list = tourList(tour || currentTour);
+  const open = Math.min(progress.unlocked[tour || currentTour], list.length);
+  for (let p = 0; p < open; p++) if (!progress.cleared['L' + list[p]]) return list[p];
+  return list[Math.max(0, open - 1)];
 }
 
 function goHome() {
@@ -1709,20 +2087,25 @@ function goHome() {
   SFX.stopMusic();
   const n = nextCity();
   document.getElementById('homeHint').textContent =
-    'Next stop · ' + LEVELS[n].city + ', ' + LEVELS[n].country;
+    TOURS[currentTour] + ' · next stop ' + LEVELS[n].city;
+  document.getElementById('btnWorld').classList.toggle('on', currentTour === 'world');
+  document.getElementById('btnUK').classList.toggle('on', currentTour === 'uk');
 
   const d = Daily.load(), today = Daily.dateKey();
   const dCity = LEVELS[Daily.cityFor(null, LEVELS.length)].city;
   document.getElementById('dailySub').textContent = d.date === today
     ? dCity + ' · best today ' + d.best + (d.streak > 1 ? ' · ' + d.streak + ' day streak' : '')
     : dCity + ' · not played today';
-  document.getElementById('btnPlay').textContent =
-    progress.unlocked === 1 && !progress.cleared.L0 ? 'Play' : 'Continue';
+  const list = tourList(currentTour);
+  const started = progress.unlocked[currentTour] > 1 || progress.cleared['L' + list[0]];
+  document.getElementById('btnPlay').textContent = started ? 'Continue' : 'Play';
   show('ovHome');
 }
 
-function goMap() {
+function goMap(tour) {
+  if (tour) { currentTour = tour; Store.set('swt_tour', tour); }
   state = S.MENU; screen = 'map';
+  document.getElementById('mapTitle').textContent = TOURS[currentTour].toUpperCase();
   document.getElementById('mapHint').textContent = controls === 'tap'
     ? 'Tap a city · tap left or right to turn · arrows or WASD on desktop'
     : 'Tap a city · swipe to turn · arrows or WASD on desktop';
@@ -1741,12 +2124,15 @@ function resume() {
 
 document.getElementById('ccPlay').onclick = () => {
   SFX.unlock();
-  if (selIndex < progress.unlocked) startLevel(selIndex, false);
+  if (isUnlocked(selIndex)) startLevel(selIndex, false);
 };
 document.getElementById('btnPause').onclick = () => { state === S.PLAY ? pause() : (state === S.PAUSE ? resume() : null); };
 document.getElementById('btnResume').onclick = resume;
 document.getElementById('btnRetry').onclick = () => startLevel(levelIndex, endless, daily);
-document.getElementById('btnNext').onclick = () => startLevel(Math.min(levelIndex + 1, LEVELS.length - 1), false);
+document.getElementById('btnNext').onclick = () => {
+  const list = tourList(L.tour);
+  startLevel(list[Math.min(tourPos(levelIndex) + 1, list.length - 1)], false);
+};
 document.getElementById('btnEndless').onclick = () => {
   hideOverlays(); endless = true; state = S.PLAY;
   lastTime = performance.now(); acc = -450; placeFood(); syncHud(); SFX.startMusic();
@@ -1755,7 +2141,8 @@ document.getElementById('btnQuit1').onclick = goMap;
 document.getElementById('btnQuit2').onclick = goMap;
 document.getElementById('btnQuit3').onclick = goMap;
 document.getElementById('btnHome').onclick = () => { SFX.ui(); goHome(); };
-document.getElementById('btnMap').onclick = () => { SFX.unlock(); SFX.ui(); goMap(); };
+document.getElementById('btnWorld').onclick = () => { SFX.unlock(); SFX.ui(); goMap('world'); };
+document.getElementById('btnUK').onclick = () => { SFX.unlock(); SFX.ui(); goMap('uk'); };
 document.getElementById('btnPlay').onclick = () => { SFX.unlock(); startLevel(nextCity(), false); };
 document.getElementById('btnDaily').onclick = () => { SFX.unlock(); startDaily(); };
 document.getElementById('dqRetry').onclick = () => startDaily();
@@ -1815,6 +2202,8 @@ window.__snake = {
            get contextState() { return SFX.contextState; }, toggle: toggleSound },
   get screen() { return screen; }, get queuedLen() { return queued.length; }, goHome, goMap, nextCity,
   get controls() { return controls; }, setControls(m) { controls = m; Store.set('swt_controls', m); },
+  get flowCells() { return flowMap; }, fogCells, get tour() { return currentTour; },
+  tourList, tourPos, isUnlocked, goMapTour: goMap,
   turnRelative,
   get daily() { return daily; }, get runMoves() { return runMoves; }, get runSeed() { return runSeed; },
   Daily, startDaily,
@@ -1823,6 +2212,12 @@ window.__snake = {
 
 /* Register the service worker so the game installs to the home screen and runs
    offline. Silently skipped when opened from file://, where SWs are not allowed. */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+/* Register the service worker so the game installs to the home screen and runs
+   offline. Silently skipped from file://, where service workers are not allowed. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }

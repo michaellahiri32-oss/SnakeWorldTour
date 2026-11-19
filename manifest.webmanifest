@@ -1,7 +1,7 @@
 {
   "name": "Snake World Tour",
   "short_name": "Snake Tour",
-  "description": "Twelve cities, twelve rules. Snake, rebuilt around the world's great landmarks.",
+  "description": "Twenty-four cities, twenty-four rules. Snake, rebuilt around the world's great landmarks.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
