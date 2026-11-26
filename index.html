@@ -5,11 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a1730">
 <title>Snake World Tour</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -84,6 +80,9 @@
   #mapWrap{position:relative;width:100%;max-width:370px;aspect-ratio:37/25;flex:0 0 auto;
     border-radius:16px;overflow:hidden;border:1px solid #1d3a68;
     background:radial-gradient(120% 120% at 30% 20%,#14356a 0%,#0d2350 55%,#091a3b 100%)}
+  #mapWrap.space{border-color:#2b2a5c;
+    background:radial-gradient(90% 90% at 6% 96%,#2a2140 0%,#120f2c 45%,#06040f 100%)}
+  #mapWrap.metro{border-color:#2a2f3d;background:#0e1016}
   #worldSvg{position:absolute;inset:0;width:100%;height:100%}
   #pins{position:absolute;inset:0}
   .pin{position:absolute;width:26px;height:26px;border:0;padding:0;cursor:pointer;
@@ -135,10 +134,7 @@
       <button class="btn" id="btnPlay">Play</button>
       <button class="btn gold" id="btnDaily">Daily challenge</button>
       <div class="hint" id="dailySub"></div>
-      <div class="toggles">
-        <button class="btn ghost tourbtn" id="btnWorld">World Tour</button>
-        <button class="btn ghost tourbtn" id="btnUK">UK Tour</button>
-      </div>
+      <div class="toggles" id="tourRow"></div>
       <div class="toggles">
         <button class="btn ghost" id="btnSoundHome">Sound: on</button>
         <button class="btn ghost" id="btnHapticsHome">Vibration: on</button>
@@ -254,8 +250,8 @@ const SFX = (() => {
     hirajoshi:[0, 2, 3, 7, 8],
     mixo:     [0, 2, 4, 5, 7, 9, 10]
   };
-  // one entry per level, in tour order
   const CITY = [
+    // one entry per level, in list order
     { root: 220.00, scale: SCALES.dorian },     // Paris
     { root: 146.83, scale: SCALES.minPent },    // London
     { root: 130.81, scale: SCALES.lydian },     // Rome
@@ -266,8 +262,55 @@ const SFX = (() => {
     { root: 196.00, scale: SCALES.majPent },    // Beijing
     { root: 220.00, scale: SCALES.hirajoshi },  // Tokyo
     { root: 146.83, scale: SCALES.mixo },       // Sydney
-    { root: 174.61, scale: SCALES.mixo },       // Rio
-    { root: 130.81, scale: SCALES.minPent }     // New York
+    { root: 174.61, scale: SCALES.mixo },       // Rio de Janeiro
+    { root: 130.81, scale: SCALES.minPent },    // New York
+    { root: 130.81, scale: SCALES.majPent },    // Chichen Itza
+    { root: 146.83, scale: SCALES.minPent },    // Machu Picchu
+    { root: 174.61, scale: SCALES.majPent },    // Easter Island
+    { root: 196.00, scale: SCALES.lydian },     // Singapore
+    { root: 164.81, scale: SCALES.hijaz },      // Agra
+    { root: 155.56, scale: SCALES.mixo },       // Cape Town
+    // UK tour — modal and folk-leaning, darker as the tour heads north
+    { root: 174.61, scale: SCALES.mixo },       // Dover
+    { root: 164.81, scale: SCALES.mixo },       // Brighton
+    { root: 174.61, scale: SCALES.lydian },     // Bath
+    { root: 164.81, scale: SCALES.dorian },     // Bristol
+    { root: 146.83, scale: SCALES.dorian },     // Oxford
+    { root: 155.56, scale: SCALES.lydian },     // Cambridge
+    { root: 130.81, scale: SCALES.minPent },    // Birmingham
+    { root: 155.56, scale: SCALES.aeolian },    // Lincoln
+    { root: 130.81, scale: SCALES.dorian },     // Stockport
+    { root: 123.47, scale: SCALES.minPent },    // Manchester
+    { root: 146.83, scale: SCALES.aeolian },    // Chester
+    { root: 138.59, scale: SCALES.minPent },    // Liverpool
+    { root: 185.00, scale: SCALES.majPent },    // Blackpool
+    { root: 164.81, scale: SCALES.aeolian },    // York
+    { root: 123.47, scale: SCALES.aeolian },    // Durham
+    { root: 116.54, scale: SCALES.minPent },    // Newcastle
+    { root: 110.00, scale: SCALES.aeolian },    // Edinburgh
+    { root: 103.83, scale: SCALES.minPent },    // Glasgow
+    // Solar tour — wide, bare intervals, dropping an octave as you head out
+    { root: 196.00, scale: SCALES.majPent },    // Low Earth Orbit
+    { root: 174.61, scale: SCALES.majPent },    // The Moon
+    { root: 155.56, scale: SCALES.hijaz },      // Mars
+    { root: 164.81, scale: SCALES.hirajoshi },  // The Asteroid Belt
+    { root: 110.00, scale: SCALES.lydian },     // Jupiter
+    { root: 146.83, scale: SCALES.lydian },     // Europa
+    { root: 123.47, scale: SCALES.majPent },    // Saturn
+    { root: 130.81, scale: SCALES.dorian },     // Titan
+    { root: 116.54, scale: SCALES.hirajoshi },  // Uranus
+    { root: 98.00,  scale: SCALES.aeolian },    // Neptune
+    { root: 103.83, scale: SCALES.hirajoshi },  // Pluto
+    { root: 87.31,  scale: SCALES.lydian },     // Voyager
+    // The Underground — tight, rhythmic, mostly minor; it is a rush hour
+    { root: 146.83, scale: SCALES.minPent },    // London
+    { root: 155.56, scale: SCALES.dorian },     // Paris
+    { root: 130.81, scale: SCALES.aeolian },    // Berlin
+    { root: 164.81, scale: SCALES.aeolian },    // Stockholm
+    { root: 123.47, scale: SCALES.hijaz },      // Moscow
+    { root: 196.00, scale: SCALES.hirajoshi },  // Tokyo
+    { root: 174.61, scale: SCALES.dorian },     // Buenos Aires
+    { root: 138.59, scale: SCALES.minPent }     // New York
   ];
   // 16 eighth-notes; -1 is a rest. Sparse enough to sit under the game.
   const PATTERN = [0, -1, 2, 4, -1, 2, 3, -1, 4, -1, 2, 0, -1, 3, 2, -1];
@@ -748,7 +791,7 @@ const LEVELS = [
   },
   {
     tour: 'world', city: 'New York', country: 'USA', landmark: 'Manhattan',
-    blurb: 'The grid, at speed, with the traffic running. Last stop.',
+    blurb: 'The grid, at speed, with the traffic running.',
     accent: '#a78bfa', wall: '#554d7c', map: [0.16, 0.32],
     cols: COLS, rows: ROWS, wrap: false, goal: 24, baseSpeed: 126,
     walls: (() => {
@@ -765,6 +808,126 @@ const LEVELS = [
       { type: 'bar', orient: 'v', len: 3, from: [10, 19], to: [10, 1], period: 160 }
     ]
   }
+  ,
+  /* ---------------------------------------------------------------------
+     The tour carries on west out of New York: down through the Americas,
+     across the Pacific and the Indian Ocean, and south to the Cape.
+  --------------------------------------------------------------------- */
+  {
+    tour: 'world', city: 'Chichen Itza', country: 'Mexico', landmark: 'El Castillo',
+    blurb: 'At the equinox a serpent of shadow runs down the stair. Here it runs all year.',
+    accent: '#34d399', wall: '#7a6a46', map: [0.11, 0.46],
+    cols: COLS, rows: ROWS, wrap: false, goal: 22, baseSpeed: 124,
+    walls: art(2, 12, [
+      '   #####   ',
+      '   #####   ',
+      '  #######  ',
+      '  #######  ',
+      ' ######### ',
+      ' ######### ',
+      '###########'
+    ]),
+    hazards: [
+      { type: 'bar', orient: 'h', len: 2, from: [4, 10], to: [1, 20], period: 150 },
+      { type: 'bar', orient: 'h', len: 2, from: [10, 20], to: [13, 10], period: 170 },
+      { type: 'bar', orient: 'h', len: 4, from: [0, 4], to: [11, 4], period: 140 }
+    ]
+  },
+  {
+    tour: 'world', city: 'Machu Picchu', country: 'Peru', landmark: 'The Citadel Terraces',
+    blurb: 'Terraces in the cloud forest. The cloud comes and goes as it pleases.',
+    accent: '#a3e635', wall: '#5a6b46', map: [0.19, 0.64],
+    cols: COLS, rows: ROWS, wrap: false, goal: 22, baseSpeed: 122,
+    walls: art(1, 6, ['##########   ', '##########   '],
+           art(1, 10, ['   ##########', '   ##########'],
+           art(1, 14, ['##########   ', '##########   '],
+           art(1, 18, ['   ##########', '   ##########'])))),
+    hazards: [
+      { type: 'bar', orient: 'h', len: 4, from: [0, 9], to: [11, 9], period: 150 },
+      { type: 'bar', orient: 'h', len: 4, from: [11, 17], to: [0, 17], period: 160 }
+    ],
+    fog: { orient: 'h', size: 4, from: [0, 2], to: [0, 20], period: 230 }
+  },
+  {
+    tour: 'world', city: 'Easter Island', country: 'Chile', landmark: 'The Moai',
+    blurb: 'Fifteen heads with their backs to the sea, and the sea running both ways past them.',
+    accent: '#fbbf24', wall: '#6b5c4a', map: [0.06, 0.78],
+    cols: COLS, rows: ROWS, wrap: true, goal: 22, baseSpeed: 120,
+    walls: art(1, 9, [
+      '###  ###  ###',
+      '###  ###  ###',
+      '###  ###  ###',
+      '###  ###  ###',
+      '###  ###  ###'
+    ]),
+    hazards: [
+      { type: 'bar', orient: 'h', len: 2, from: [0, 6], to: [13, 6], period: 165 }
+    ],
+    flow: [river(0, 1, 14, 3, -1, 0), river(0, 19, 14, 22, 1, 0)]
+  },
+  {
+    tour: 'world', city: 'Singapore', country: 'Singapore', landmark: 'Marina Bay Sands',
+    blurb: 'Three towers with a boat on top, and a pool that runs off the end of it.',
+    accent: '#f0abfc', wall: '#4a5a72', map: [0.76, 0.58],
+    cols: COLS, rows: ROWS, wrap: false, goal: 24, baseSpeed: 118,
+    walls: art(2, 7, [
+      '##########',
+      '##########',
+      '##  ##  ##',
+      '##  ##  ##',
+      '##  ##  ##',
+      '##  ##  ##',
+      '##  ##  ##',
+      '##  ##  ##'
+    ]),
+    hazards: [
+      { type: 'bar', orient: 'h', len: 4, from: [0, 2], to: [11, 2], period: 145 },
+      { type: 'bar', orient: 'h', len: 4, from: [11, 20], to: [0, 20], period: 155 }
+    ],
+    flow: [river(2, 6, 11, 6, 1, 0)]
+  },
+  {
+    tour: 'world', city: 'Agra', country: 'India', landmark: 'The Taj Mahal',
+    blurb: 'Symmetry in white marble. The two ways past the plinth take turns.',
+    accent: '#e2e8f0', wall: '#6b6a5c', map: [0.75, 0.44],
+    cols: COLS, rows: ROWS, wrap: false, goal: 24, baseSpeed: 116,
+    walls: art(1, 7, [
+      '#           #',
+      '#     #     #',
+      '#   #####   #',
+      '#  #######  #',
+      '#  #######  #',
+      '#  #######  #',
+      '#  #######  #',
+      '#############'
+    ]),
+    hazards: [
+      { type: 'gate', cells: [[0, 14]], period: 26, offset: 0, duty: 0.46 },
+      { type: 'gate', cells: [[14, 14]], period: 26, offset: 13, duty: 0.46 },
+      { type: 'bar', orient: 'h', len: 4, from: [11, 3], to: [0, 3], period: 150 },
+      { type: 'bar', orient: 'h', len: 4, from: [0, 19], to: [11, 19], period: 150 }
+    ]
+  },
+  {
+    tour: 'world', city: 'Cape Town', country: 'South Africa', landmark: 'Table Mountain',
+    blurb: 'The tablecloth pours over the top and the south-easter pushes you along the shore. Last stop.',
+    accent: '#f472b6', wall: '#5a6b5a', map: [0.49, 0.82],
+    cols: COLS, rows: ROWS, wrap: false, goal: 26, baseSpeed: 114,
+    walls: art(1, 11, [
+      '#############',
+      '#############',
+      '  #########  ',
+      '  #########  ',
+      '   #######   ',
+      '   #######   '
+    ]),
+    hazards: [
+      { type: 'bar', orient: 'v', len: 3, from: [7, 0], to: [7, 8], period: 150 }
+    ],
+    flow: [river(0, 20, 14, 21, -1, 0)],
+    fog: { orient: 'h', size: 4, from: [0, 2], to: [0, 9], period: 200 }
+  }
+
 ,
   /* ---------------------------------------------------------------------
      THE UK TOUR — south to north. Two new ideas run through it: rivers that
@@ -772,6 +935,21 @@ const LEVELS = [
      Water is always a crossing rather than a destination, so the apple never
      sits somewhere the current would sweep you straight past.
   --------------------------------------------------------------------- */
+  {
+    tour: 'uk', city: 'Dover', country: 'England', landmark: 'The White Cliffs',
+    blurb: 'Where the tour starts. The Channel runs along the foot of the chalk.',
+    accent: '#e5e7eb', wall: '#6b6b60', map: [0.92, 0.88],
+    cols: COLS, rows: ROWS, wrap: false, goal: 10, baseSpeed: 152,
+    walls: art(0, 14, [
+      '#####        ',
+      '#######      ',
+      '#########    ',
+      '###########  ',
+      '#############'
+    ]),
+    hazards: [],
+    flow: [river(0, 22, 14, 23, 1, 0)]
+  },
   {
     tour: 'uk', city: 'Brighton', country: 'England', landmark: 'Palace Pier',
     blurb: 'The sea runs west along the shore. The pier is the dry way across.',
@@ -793,6 +971,23 @@ const LEVELS = [
     ]),
     hazards: [],
     flow: [river(4, 18, 10, 20, 1, 0)]
+  },
+  {
+    tour: 'uk', city: 'Bristol', country: 'England', landmark: 'The Clifton Suspension Bridge',
+    blurb: 'The Avon runs through the gorge. The deck is the dry way over it.',
+    accent: '#84cc16', wall: '#4a5a34', map: [0.38, 0.92],
+    cols: COLS, rows: ROWS, wrap: false, goal: 14, baseSpeed: 148,
+    walls: art(1, 10, [
+      '##         ##',
+      '##         ##',
+      '#############',
+      '##         ##',
+      '##         ##'
+    ]),
+    hazards: [
+      { type: 'bar', orient: 'h', len: 4, from: [0, 4], to: [11, 4], period: 155 }
+    ],
+    flow: [river(0, 17, 14, 19, 1, 0)]
   },
   {
     tour: 'uk', city: 'Oxford', country: 'England', landmark: 'Radcliffe Camera',
@@ -825,6 +1020,46 @@ const LEVELS = [
     ]),
     hazards: [],
     flow: [river(10, 12, 11, 21, 0, 1)]
+  },
+  {
+    tour: 'uk', city: 'Birmingham', country: 'England', landmark: 'The Rotunda & Bullring',
+    blurb: 'More canals than Venice, and more trains than anywhere. Mind the line.',
+    accent: '#38bdf8', wall: '#4a4f66', map: [0.56, 0.77],
+    cols: COLS, rows: ROWS, wrap: false, goal: 16, baseSpeed: 144,
+    walls: art(2, 6, [
+      ' #### ',
+      '######',
+      '######',
+      '######',
+      '######',
+      '######',
+      '######',
+      '######'
+    ], art(9, 16, ['####', '####', '####'])),
+    hazards: [
+      { type: 'train', path: line([0, 20], [14, 20]), len: 4, colour: '#f59e0b' },
+      { type: 'train', path: line([14, 2], [0, 2]), len: 3, offset: 9, colour: '#38bdf8' }
+    ]
+  },
+  {
+    tour: 'uk', city: 'Lincoln', country: 'England', landmark: 'Lincoln Cathedral',
+    blurb: 'Tallest building on earth for two hundred years, when you can see it at all.',
+    accent: '#fcd34d', wall: '#6b6150', map: [0.80, 0.66],
+    cols: COLS, rows: ROWS, wrap: false, goal: 16, baseSpeed: 142,
+    walls: art(1, 6, [
+      '##       ##',
+      '##   #   ##',
+      '##  ###  ##',
+      '###########',
+      '###########',
+      '###########'
+    ]),
+    hazards: [
+      { type: 'gate', cells: [[0, 8], [0, 9]], period: 28, offset: 0, duty: 0.45 },
+      { type: 'gate', cells: [[13, 8], [14, 8]], period: 28, offset: 14, duty: 0.45 },
+      { type: 'bar', orient: 'h', len: 4, from: [0, 18], to: [11, 18], period: 150 }
+    ],
+    fog: { orient: 'h', size: 4, from: [0, 13], to: [0, 22], period: 215 }
   },
   {
     tour: 'uk', city: 'Stockport', country: 'England', landmark: 'The Viaduct',
@@ -896,6 +1131,19 @@ const LEVELS = [
     flow: [river(0, 16, 14, 19, 1, 0)]
   },
   {
+    tour: 'uk', city: 'Blackpool', country: 'England', landmark: 'Blackpool Tower',
+    blurb: 'The tram runs the prom and the tide runs beside it. The lights never stop.',
+    accent: '#fb7185', wall: '#5a4452', map: [0.34, 0.50],
+    cols: COLS, rows: ROWS, wrap: false, goal: 18, baseSpeed: 138,
+    walls: art(6, 2, ['##', '##', '##', '##', '##', '##', '##', '##', '##', '##'],
+           art(4, 12, ['######', '######', '######'])),
+    hazards: [
+      { type: 'train', path: line([1, 2], [1, 22]), len: 3, colour: '#f59e0b' },
+      { type: 'gate', cells: [[5, 17], [6, 17], [7, 17], [8, 17]], period: 30, offset: 0, duty: 0.4 }
+    ],
+    flow: [river(12, 14, 14, 23, 0, -1)]
+  },
+  {
     tour: 'uk', city: 'York', country: 'England', landmark: 'York Minster',
     blurb: 'The Shambles: narrow streets, and not many ways through.',
     accent: '#a3b8c9', wall: '#3c4a56', map: [0.74, 0.55],
@@ -912,6 +1160,22 @@ const LEVELS = [
       return w;
     })(),
     hazards: []
+  },
+  {
+    tour: 'uk', city: 'Durham', country: 'England', landmark: 'Durham Cathedral',
+    blurb: 'The Wear loops right round the rock. There is one way in and the same way out.',
+    accent: '#a5b4fc', wall: '#4a4a66', map: [0.78, 0.44],
+    cols: COLS, rows: ROWS, wrap: false, goal: 20, baseSpeed: 134,
+    walls: art(2, 8, [
+      '##  ###  ##',
+      '##  ###  ##',
+      '###########',
+      '###########'
+    ]),
+    hazards: [
+      { type: 'bar', orient: 'h', len: 4, from: [0, 4], to: [11, 4], period: 150 }
+    ],
+    flow: [river(0, 14, 1, 20, 0, 1), river(2, 19, 12, 20, 1, 0), river(13, 14, 14, 20, 0, -1)]
   },
   {
     tour: 'uk', city: 'Newcastle', country: 'England', landmark: 'The Tyne Bridge',
@@ -961,6 +1225,389 @@ const LEVELS = [
     flow: [river(0, 15, 5, 18, 1, 0), river(8, 15, 14, 18, 1, 0)],
     fog: { orient: 'v', size: 4, from: [11, 0], to: [0, 0], period: 200 }
   }
+,
+  /* ---------------------------------------------------------------------
+     THE SOLAR TOUR — outward, from low orbit to interstellar space.
+
+     The new idea is the gravity well: a field that pulls you one cell toward
+     a solid body every tick. It is the first mechanic in the game that bends
+     your path rather than blocking it, and because it rides the river code a
+     push it cannot complete is skipped, so it never kills you on its own.
+     Thrust straight out and you climb; cut across and you curve.
+
+     Pins sit on their own orbit on the map, so the route reads as a spiral
+     outward rather than a line across a continent.
+  --------------------------------------------------------------------- */
+  {
+    tour: 'space', city: 'Low Earth Orbit', country: 'The ISS', landmark: 'The Integrated Truss',
+    blurb: 'Four hundred kilometres up. The airlocks cycle — cross while they are open.',
+    accent: '#7dd3fc', wall: '#4a5a72', map: [0.186, 0.895],
+    cols: COLS, rows: ROWS, wrap: false, goal: 10, baseSpeed: 152,
+    walls: art(1, 6, [
+      '     ##     ',
+      '##   ##   ##',
+      '##   ##   ##',
+      '     ##     ',
+      '     ##     ',
+      '###  ##  ###',
+      '###  ##  ###',
+      '     ##     ',
+      '     ##     ',
+      '##   ##   ##',
+      '##   ##   ##',
+      '     ##     ',
+      '     ##     '
+    ]),
+    // The solar panels split the station into modules, and row 7 is the only
+    // way between two of them. Both hatches are never shut at once — duty is
+    // under half a cycle on purpose, so there is always a side that is open.
+    hazards: [
+      { type: 'gate', cells: [[0, 7], [3, 7], [4, 7], [5, 7]], period: 28, offset: 0, duty: 0.46 },
+      { type: 'gate', cells: [[8, 7], [9, 7], [10, 7], [13, 7], [14, 7]], period: 28, offset: 14, duty: 0.46 }
+    ]
+  },
+  {
+    tour: 'space', city: 'The Moon', country: 'Earth Orbit', landmark: 'The Lunar Module',
+    blurb: 'One sixth of your weight, and regolith that gives you nothing to grip.',
+    accent: '#cbd5e1', wall: '#5a6472', map: [0.130, 0.757],
+    cols: COLS, rows: ROWS, wrap: false, goal: 12, baseSpeed: 150,
+    walls: art(4, 9, [
+      '  ###  ',
+      ' ##### ',
+      '#######',
+      '#######',
+      '##   ##',
+      '##   ##'
+    ]),
+    hazards: [],
+    ice: block(1, 1, 6, 4, block(9, 19, 5, 4, []))
+  },
+  {
+    tour: 'space', city: 'Mars', country: 'The Red Planet', landmark: 'Olympus Mons',
+    blurb: 'A dust storm rolls across the plain. The biggest volcano in the system does not move.',
+    accent: '#f97316', wall: '#8a4a2b', map: [0.295, 0.836],
+    cols: COLS, rows: ROWS, wrap: false, goal: 14, baseSpeed: 146,
+    walls: art(0, 14, [
+      '     ##  ##    ',
+      '    #########  ',
+      '   ##########  ',
+      '   ##########  ',
+      '  ############ ',
+      '  ############ '
+    ]),
+    hazards: [
+      { type: 'bar', orient: 'v', len: 2, from: [3, 2],  to: [3, 11], period: 150 },
+      { type: 'bar', orient: 'v', len: 2, from: [11, 11], to: [11, 2], period: 150 }
+    ],
+    fog: { orient: 'h', size: 4, from: [0, 1], to: [0, 19], period: 220 }
+  },
+  {
+    tour: 'space', city: 'The Asteroid Belt', country: 'Ceres & Vesta', landmark: 'Drifting Rock',
+    blurb: 'Open space with rock tumbling through it. Edges wrap — there is no edge out here.',
+    accent: '#94a3b8', wall: '#6b6256', map: [0.192, 0.649],
+    cols: COLS, rows: ROWS, wrap: true, goal: 16, baseSpeed: 142,
+    walls: (() => {
+      const w = [];
+      block(2, 4, 2, 2, w);  block(8, 2, 2, 2, w);  block(12, 8, 2, 2, w);
+      block(5, 10, 2, 2, w); block(10, 14, 2, 2, w); block(3, 17, 2, 2, w);
+      block(12, 20, 2, 2, w); block(7, 21, 2, 2, w);
+      return w;
+    })(),
+    // a single-cell bar on a diagonal path is a rock on a trajectory
+    hazards: [
+      { type: 'bar', orient: 'h', len: 1, from: [0, 1],  to: [14, 12], period: 170 },
+      { type: 'bar', orient: 'h', len: 1, from: [14, 6], to: [0, 22],  period: 190 },
+      { type: 'bar', orient: 'h', len: 1, from: [7, 24], to: [2, 0],   period: 210 },
+      { type: 'bar', orient: 'h', len: 1, from: [1, 16], to: [13, 3],  period: 160 }
+    ]
+  },
+  {
+    tour: 'space', city: 'Jupiter', country: 'The Gas Giant', landmark: 'The Great Red Spot',
+    blurb: 'The Spot pulls. Cut across it and you curve; head straight out and you climb free.',
+    accent: '#fb923c', wall: '#8a5a3a', map: [0.400, 0.768],
+    cols: COLS, rows: ROWS, wrap: false, goal: 18, baseSpeed: 140,
+    walls: block(6, 11, 4, 4, []),
+    hazards: [
+      { type: 'bar', orient: 'h', len: 4, from: [0, 4],  to: [11, 4],  period: 150 },
+      { type: 'bar', orient: 'h', len: 4, from: [11, 21], to: [0, 21], period: 150 }
+    ],
+    flow: well(7, 12, 5)
+  },
+  {
+    tour: 'space', city: 'Europa', country: 'Jovian Moon', landmark: 'The Ice Crust',
+    blurb: 'A frozen shell with cracks right through it, and nothing to slow you down.',
+    accent: '#a5f3fc', wall: '#4a6b7a', map: [0.261, 0.545],
+    cols: COLS, rows: ROWS, wrap: false, goal: 18, baseSpeed: 138,
+    walls: art(0, 7, [
+      '###########    ',
+      '###########    '
+    ], art(0, 15, [
+      '    ###########',
+      '    ###########'
+    ])),
+    hazards: [],
+    ice: block(1, 1, 13, 4, block(1, 19, 13, 4, []))
+  },
+  {
+    tour: 'space', city: 'Saturn', country: 'The Ringed Planet', landmark: 'The Rings',
+    blurb: 'Ice sweeps the ring plane below you. The planet pulls from above.',
+    accent: '#fcd34d', wall: '#8a7336', map: [0.501, 0.694],
+    cols: COLS, rows: ROWS, wrap: false, goal: 20, baseSpeed: 136,
+    walls: art(5, 3, [
+      ' ### ',
+      '#####',
+      '#####',
+      '#####',
+      ' ### '
+    ]),
+    hazards: [
+      { type: 'bar', orient: 'h', len: 6, from: [0, 13],  to: [9, 13], period: 170 },
+      { type: 'bar', orient: 'h', len: 6, from: [9, 17],  to: [0, 17], period: 170 },
+      { type: 'bar', orient: 'h', len: 5, from: [0, 21],  to: [10, 21], period: 140 }
+    ],
+    flow: well(7, 5, 6)
+  },
+  {
+    tour: 'space', city: 'Titan', country: 'Saturnian Moon', landmark: 'The Methane Lakes',
+    blurb: 'The only other place with liquid on the surface. It is not water, and it runs.',
+    accent: '#fbbf24', wall: '#7a6a3a', map: [0.337, 0.446],
+    cols: COLS, rows: ROWS, wrap: false, goal: 20, baseSpeed: 134,
+    walls: (() => {
+      const w = [];
+      block(1, 9, 6, 2, w); block(8, 15, 6, 2, w);
+      return w;
+    })(),
+    hazards: [],
+    flow: [river(0, 1, 14, 3, -1, 0), river(0, 19, 14, 22, 1, 0)]
+  },
+  {
+    tour: 'space', city: 'Uranus', country: 'The Ice Giant', landmark: 'The Tilted Rings',
+    blurb: 'Knocked on its side, so its rings sweep top to bottom instead of side to side.',
+    accent: '#67e8f9', wall: '#3f6b75', map: [0.596, 0.612],
+    cols: COLS, rows: ROWS, wrap: true, goal: 22, baseSpeed: 132,
+    walls: art(6, 11, [
+      ' ## ',
+      '####',
+      '####',
+      ' ## '
+    ]),
+    hazards: [
+      // three sweepers, not four: the bars catch the body, and at twenty-five
+      // segments on a wrapping board a fourth one clips your tail while you
+      // are busy at the head. Same lesson New York taught.
+      { type: 'bar', orient: 'v', len: 3, from: [2, 0],  to: [2, 21],  period: 180 },
+      { type: 'bar', orient: 'v', len: 3, from: [12, 21], to: [12, 0], period: 180 },
+      { type: 'bar', orient: 'v', len: 2, from: [4, 0],  to: [4, 22],  period: 240 }
+    ]
+  },
+  {
+    tour: 'space', city: 'Neptune', country: 'The Outer Giant', landmark: 'The Great Dark Spot',
+    blurb: 'The fastest winds in the solar system, in bands, running both ways.',
+    accent: '#60a5fa', wall: '#36507a', map: [0.420, 0.351],
+    cols: COLS, rows: ROWS, wrap: false, goal: 22, baseSpeed: 130,
+    walls: block(5, 11, 5, 3, []),
+    hazards: [],
+    flow: [river(0, 3, 14, 4, 1, 0), river(0, 8, 14, 9, -1, 0), river(0, 20, 14, 21, 1, 0)],
+    fog: { orient: 'v', size: 3, from: [0, 0], to: [12, 0], period: 200 }
+  },
+  {
+    tour: 'space', city: 'Pluto', country: 'The Kuiper Belt', landmark: 'Tombaugh Regio',
+    blurb: 'The frozen heart. Out here the dark closes in behind you.',
+    accent: '#fda4af', wall: '#8a5a66', map: [0.687, 0.524],
+    cols: COLS, rows: ROWS, wrap: false, goal: 24, baseSpeed: 128,
+    walls: art(3, 9, [
+      ' ##   ## ',
+      '#########',
+      '#########',
+      '#########',
+      ' ####### ',
+      '  #####  ',
+      '   ###   ',
+      '    #    '
+    ]),
+    hazards: [], collapse: { every: 6, max: 2 },
+    ice: block(1, 19, 13, 4, [])
+  },
+  {
+    tour: 'space', city: 'Voyager', country: 'Interstellar Space', landmark: 'The High-Gain Antenna',
+    blurb: 'Past the heliopause. Rock, wind and two holes in space. Last stop anywhere.',
+    accent: '#c4b5fd', wall: '#6b6a8a', map: [0.511, 0.262],
+    cols: COLS, rows: ROWS, wrap: true, goal: 26, baseSpeed: 124,
+    walls: art(3, 7, [
+      '##     ##',
+      ' ##   ## ',
+      '  #####  ',
+      '   ###   ',
+      '   ###   ',
+      '   ###   '
+    ]),
+    hazards: [
+      { type: 'bar', orient: 'h', len: 1, from: [0, 2],  to: [14, 20], period: 165 },
+      { type: 'bar', orient: 'h', len: 1, from: [14, 4], to: [0, 23],  period: 185 },
+      { type: 'bar', orient: 'h', len: 1, from: [2, 24], to: [12, 1],  period: 205 }
+    ],
+    portals: [[[1, 2], [13, 22]], [[13, 2], [1, 22]]],
+    flow: [river(0, 16, 14, 17, 1, 0)]
+  }
+,
+  /* ---------------------------------------------------------------------
+     THE UNDERGROUND — eight metro systems, and a shorter tour than the rest.
+
+     Two ideas. Trains run a route you can see: the track is painted on the
+     floor for its whole length, so unlike a sweeper you know where a train
+     will be before it gets there, and the puzzle is the timetable rather
+     than the reflex. Escalators are rivers in a stairwell — the same push,
+     and the same promise that a shove you did not choose can never kill you.
+
+     The map is not a map of anywhere. It is a tube diagram.
+  --------------------------------------------------------------------- */
+  {
+    tour: 'metro', city: 'London', country: 'The Underground', landmark: 'The Roundel',
+    blurb: 'Two lines, one roundel. Watch the track, not the train.',
+    accent: '#e1251b', wall: '#3f5875', map: [0.18, 0.88],
+    cols: COLS, rows: ROWS, wrap: false, goal: 12, baseSpeed: 150,
+    walls: art(3, 8, [
+      '  ## ##  ',
+      '##     ##',
+      '##     ##',
+      '#########',
+      '##     ##',
+      '##     ##',
+      '  ## ##  '
+    ]),
+    hazards: [
+      { type: 'train', path: line([1, 3], [13, 3], [13, 20], [1, 20]), len: 4, colour: '#e1251b' },
+      { type: 'train', path: line([1, 6], [1, 17]), len: 3, offset: 9, colour: '#9ca3af' }
+    ]
+  },
+  {
+    tour: 'metro', city: 'Paris', country: 'The Métro', landmark: 'A Guimard Entrance',
+    blurb: 'Down one side, up the other. The escalators do not take requests.',
+    accent: '#4ade80', wall: '#3d6b4a', map: [0.18, 0.70],
+    cols: COLS, rows: ROWS, wrap: false, goal: 14, baseSpeed: 148,
+    walls: art(4, 9, [
+      '  ###  ',
+      ' ##### ',
+      '##   ##',
+      '##   ##',
+      '##   ##'
+    ]),
+    hazards: [
+      { type: 'train', path: line([1, 4], [13, 4], [13, 7]), len: 4, colour: '#f59e0b' }
+    ],
+    flow: [esc(1, 17, 2, 23, 0, -1), esc(12, 17, 13, 23, 0, 1)]
+  },
+  {
+    tour: 'metro', city: 'Berlin', country: 'The U-Bahn', landmark: 'The Brandenburg Gate',
+    blurb: 'Five columns, two lines and nowhere much to stand.',
+    accent: '#38bdf8', wall: '#4a5a72', map: [0.34, 0.54],
+    cols: COLS, rows: ROWS, wrap: false, goal: 16, baseSpeed: 146,
+    walls: art(2, 10, [
+      '##########',
+      '##########',
+      '##  ##  ##',
+      '##  ##  ##',
+      '##  ##  ##'
+    ]),
+    hazards: [
+      { type: 'train', path: line([0, 4], [14, 4]), len: 4, colour: '#38bdf8' },
+      { type: 'train', path: line([14, 21], [0, 21]), len: 4, offset: 11, colour: '#facc15' }
+    ],
+    flow: [esc(6, 18, 8, 23, 0, -1)]
+  },
+  {
+    tour: 'metro', city: 'Stockholm', country: 'The Tunnelbana', landmark: 'The Cave Stations',
+    blurb: 'Blasted rock, left rough and painted. The dark moves through it.',
+    accent: '#60a5fa', wall: '#5a4a62', map: [0.34, 0.36],
+    cols: COLS, rows: ROWS, wrap: false, goal: 16, baseSpeed: 144,
+    walls: art(0, 2, [
+      '#####     #####',
+      '####       ####',
+      '###         ###',
+      '##           ##'
+    ], art(0, 19, [
+      '##           ##',
+      '###         ###',
+      '####       ####',
+      '#####     #####'
+    ])),
+    hazards: [
+      { type: 'train', path: line([2, 12], [12, 12]), len: 4, colour: '#60a5fa' }
+    ],
+    fog: { orient: 'h', size: 4, from: [0, 7], to: [0, 16], period: 210 }
+  },
+  {
+    tour: 'metro', city: 'Moscow', country: 'The Metro', landmark: 'The Palace Arches',
+    blurb: 'Marble, chandeliers, and the Circle line going round and round.',
+    accent: '#fbbf24', wall: '#6b5c37', map: [0.52, 0.18],
+    cols: COLS, rows: ROWS, wrap: false, goal: 18, baseSpeed: 142,
+    walls: art(1, 10, [
+      '############',
+      '############',
+      '##   ##   ##',
+      '##   ##   ##',
+      '##   ##   ##'
+    ]),
+    hazards: [
+      { type: 'train', path: loopLine([0, 6], [14, 6], [14, 18], [0, 18]), len: 5, loop: true, colour: '#fbbf24' }
+    ]
+  },
+  {
+    tour: 'metro', city: 'Tokyo', country: 'The Yamanote Line', landmark: 'Tokyo Station',
+    blurb: 'A loop that never stops, and a second one going the other way.',
+    accent: '#9acd32', wall: '#6b4e38', map: [0.70, 0.18],
+    cols: COLS, rows: ROWS, wrap: false, goal: 18, baseSpeed: 140,
+    walls: art(2, 11, [
+      ' ##     ## ',
+      '###########',
+      '###########'
+    ]),
+    hazards: [
+      { type: 'train', path: loopLine([1, 4], [13, 4], [13, 20], [1, 20]), len: 5, loop: true, colour: '#9acd32' },
+      { type: 'train', path: loopLine([4, 7], [10, 7], [10, 17], [4, 17]), len: 4, loop: true, offset: 14, colour: '#f472b6' }
+    ]
+  },
+  {
+    tour: 'metro', city: 'Buenos Aires', country: 'The Subte', landmark: 'The Obelisco',
+    blurb: 'The oldest line south of the equator, and a needle you cannot miss.',
+    accent: '#67e8f9', wall: '#5a6472', map: [0.88, 0.36],
+    cols: COLS, rows: ROWS, wrap: false, goal: 18, baseSpeed: 136,
+    walls: art(6, 5, [
+      '##',
+      '##',
+      '##',
+      '##',
+      '##',
+      '##',
+      '##',
+      '##'
+    ], art(5, 13, ['####', '####'])),
+    hazards: [
+      { type: 'train', path: line([1, 2], [1, 22]), len: 3, colour: '#67e8f9' },
+      { type: 'train', path: line([13, 22], [13, 2]), len: 3, offset: 12, colour: '#fb923c' }
+    ],
+    flow: [esc(3, 16, 4, 21, 0, -1), esc(10, 16, 11, 21, 0, 1)]
+  },
+  {
+    tour: 'metro', city: 'New York', country: 'The Subway', landmark: 'Express & Local',
+    blurb: 'Four tracks. The express does not stop, and it is faster than you. Last stop.',
+    accent: '#a78bfa', wall: '#554d7c', map: [0.88, 0.60],
+    cols: COLS, rows: ROWS, wrap: false, goal: 22, baseSpeed: 132,
+    walls: (() => {
+      const w = [];
+      block(3, 6, 2, 2, w);  block(10, 6, 2, 2, w);
+      block(3, 12, 2, 2, w); block(10, 12, 2, 2, w);
+      block(3, 18, 2, 2, w); block(10, 18, 2, 2, w);
+      return w;
+    })(),
+    hazards: [
+      // the express runs the whole length at better than a cell a tick
+      { type: 'train', path: line([6, 1], [6, 23]), len: 5, period: 32, colour: '#22c55e' },
+      { type: 'train', path: line([8, 23], [8, 1]), len: 3, period: 58, colour: '#a78bfa' },
+      { type: 'train', path: line([1, 1], [1, 23]), len: 3, offset: 15, colour: '#f59e0b' },
+      { type: 'train', path: line([13, 23], [13, 1]), len: 3, offset: 7, colour: '#38bdf8' }
+    ]
+  }
 ];
 
 /* ---------- canvas ---------- */
@@ -990,13 +1637,16 @@ let reachSet = new Set();
 let iceSet = new Set();
 let portalMap = new Map();     // "x,y" -> [x,y] destination
 let portalPairs = [];
-let flowMap = new Map();       // "x,y" -> [dx,dy] river current
+let flowMap = new Map();       // "x,y" -> [dx,dy] river current or gravity pull
+let gravSet = new Set();       // which of those cells are gravity rather than water
+let escSet = new Set();        // ...and which are escalators
 let warnRing = -1;
 let particles = [], shake = 0, foodPulse = 0;
 
 let acc = 0, lastTime = 0, tickMs = 150;
 
-const TOURS = { world: 'World Tour', uk: 'UK Tour' };
+const TOURS = { world: 'World Tour', uk: 'UK Tour', space: 'Solar Tour', metro: 'The Underground' };
+const TOUR_SHORT = { world: 'World', uk: 'UK', space: 'Solar', metro: 'Metro' };
 let currentTour = Store.get('swt_tour', 'world');
 
 let progress = Store.get('swt_progress', { unlocked: { world: 1, uk: 1 }, best: {}, cleared: {} });
@@ -1010,6 +1660,49 @@ for (const t of Object.keys(TOURS)) if (!progress.unlocked[t]) progress.unlocked
 const tourList = t => LEVELS.reduce((a, l, i) => (l.tour === t && a.push(i), a), []);
 const tourPos  = i => tourList(LEVELS[i].tour).indexOf(i);        // position within its own tour
 const isUnlocked = i => tourPos(i) < progress.unlocked[LEVELS[i].tour];
+
+/* ---------------------------------------------------------------------------
+   Saves are keyed by tour and city, never by position in the list. The first
+   two releases keyed on the level's index, which meant a new city could only
+   ever be bolted onto the end of a tour without scrambling everyone's record.
+   Keying on the name costs one migration, once, and buys the freedom to slot
+   a stop into the middle of a route forever after.
+--------------------------------------------------------------------------- */
+const ckey = i => 'K' + LEVELS[i].tour + ':' + LEVELS[i].city;
+
+/* the running order of the 24-level release, so old L<n> keys can be read */
+const LEGACY = [
+  'world:Paris', 'world:London', 'world:Rome', 'world:Istanbul', 'world:Cairo', 'world:Dubai',
+  'world:Moscow', 'world:Beijing', 'world:Tokyo', 'world:Sydney', 'world:Rio de Janeiro',
+  'world:New York',
+  'uk:Brighton', 'uk:Bath', 'uk:Oxford', 'uk:Cambridge', 'uk:Stockport', 'uk:Manchester',
+  'uk:Chester', 'uk:Liverpool', 'uk:York', 'uk:Newcastle', 'uk:Edinburgh', 'uk:Glasgow'
+];
+
+(function migrateProgress() {
+  for (const field of ['best', 'cleared']) {
+    const src = progress[field] || (progress[field] = {});
+    for (const k of Object.keys(src)) {
+      const m = /^L(\d+)$/.exec(k);
+      if (!m) continue;
+      const value = src[k];
+      delete src[k];
+      const name = LEGACY[Number(m[1])];
+      if (!name) continue;
+      const nk = 'K' + name;
+      src[nk] = field === 'best' ? Math.max(src[nk] || 0, value || 0) : true;
+    }
+  }
+  // a tour's unlock count follows from what has actually been cleared, so a
+  // stop inserted mid-route cannot lock a city the player already finished
+  for (const t of Object.keys(TOURS)) {
+    const list = tourList(t);
+    let open = progress.unlocked[t] || 1;
+    for (let p = 0; p < list.length; p++) if (progress.cleared[ckey(list[p])]) open = Math.max(open, p + 2);
+    progress.unlocked[t] = Math.min(open, list.length);
+  }
+  Store.set('swt_progress', progress);
+})();
 
 /* ---------- layout ---------- */
 function resize() {
@@ -1048,8 +1741,14 @@ function buildWalls() {
   }
 
   flowMap = new Map();
+  gravSet = new Set();
+  escSet = new Set();
   for (const band of (L.flow || []))
-    for (const [x, y] of band.cells) flowMap.set(key(x, y), band.dir);
+    for (const [x, y] of band.cells) {
+      flowMap.set(key(x, y), band.dir);
+      if (band.kind === 'grav') gravSet.add(key(x, y));
+      if (band.kind === 'esc') escSet.add(key(x, y));
+    }
 }
 
 /* A rectangular stretch of moving water. dir is the direction it carries you. */
@@ -1057,6 +1756,95 @@ function river(x1, y1, x2, y2, dx, dy) {
   const cells = [];
   for (let x = x1; x <= x2; x++) for (let y = y1; y <= y2; y++) cells.push([x, y]);
   return { cells, dir: [dx, dy] };
+}
+
+/* A gravity well. Every cell within r of (cx,cy) is pulled one step toward the
+   centre, along whichever axis points most directly at it.
+
+   It rides the same machinery as a river, which is the whole trick: a push the
+   engine cannot complete is skipped rather than fatal, so gravity can never
+   kill you by itself. It bends your path and hands you back the controls
+   somewhere you did not choose — which near your own tail is quite enough.
+
+   The body at the centre is always solid, so cells beside it are pulled into a
+   wall and simply stay put. You can orbit a planet; you cannot fall into one. */
+function well(cx, cy, r, cols, rows) {
+  const C = cols || COLS, R = rows || ROWS, bands = [];
+  for (let x = Math.max(0, cx - r); x <= Math.min(C - 1, cx + r); x++) {
+    for (let y = Math.max(0, cy - r); y <= Math.min(R - 1, cy + r); y++) {
+      const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy);
+      if (d < 0.5 || d > r + 0.4) continue;
+      const dir = Math.abs(dx) >= Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
+      bands.push({ cells: [[x, y]], dir, kind: 'grav' });
+    }
+  }
+  return bands;
+}
+
+/* An escalator: a river by another name. Same push, different paint. */
+function esc(x1, y1, x2, y2, dx, dy) {
+  const b = river(x1, y1, x2, y2, dx, dy);
+  b.kind = 'esc';
+  return b;
+}
+
+/* An orthogonal polyline through the given corners, as a list of cells.
+   Used for tube lines: the track is drawn, so a train on it is telegraphed
+   for its whole route rather than only where it happens to be. */
+function line(...pts) {
+  const path = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const dx = Math.sign(x2 - x1), dy = Math.sign(y2 - y1);
+    let x = x1, y = y1, guard = 0;
+    while ((x !== x2 || y !== y2) && guard++ < 400) { path.push([x, y]); x += dx; y += dy; }
+  }
+  path.push(pts[pts.length - 1]);
+  return path;
+}
+
+/* A loop line: same thing, with the closing duplicate dropped. */
+function loopLine(...pts) {
+  const path = line(...pts, pts[0]);
+  path.pop();
+  return path;
+}
+
+/* The carriages of a train at tick t. A plain line ping-pongs end to end; a
+   loop line runs round and round. Either way the train is len cells long and
+   trails behind whichever way it is going. */
+function trainCells(h, t) {
+  const out = new Set();
+  const p = h.path, n = p.length;
+  if (n < 2) return out;
+  const period = h.period || (h.loop ? n : 2 * (n - 1));
+  const phase = ((((t + (h.offset || 0)) % period) + period) % period) / period;
+  let i, back;
+  if (h.loop) {
+    i = Math.round(phase * n) % n;
+    back = -1;
+  } else {
+    const span = 2 * (n - 1);
+    const u = phase * span;
+    const fwd = u <= n - 1;
+    i = Math.round(fwd ? u : span - u);
+    back = fwd ? -1 : 1;
+  }
+  for (let k = 0; k < (h.len || 3); k++) {
+    let j = i + back * k;
+    if (h.loop) j = ((j % n) + n) % n;
+    else if (j < 0 || j >= n) continue;
+    out.add(key(p[j][0], p[j][1]));
+  }
+  return out;
+}
+
+/* Every mover that is lethal along the whole body, not just at the head. */
+function moverCells(t) {
+  const set = new Set();
+  for (const k of barCells((L.hazards || []).filter(h => h.type === 'bar'), t)) set.add(k);
+  for (const h of (L.hazards || [])) if (h.type === 'train') for (const k of trainCells(h, t)) set.add(k);
+  return set;
 }
 
 /* Cells hidden by the fog bank at tick t. Purely visual — fog never kills. */
@@ -1145,7 +1933,7 @@ function barCells(bars, t) {
 function hazardCells(t) {
   const set = new Set();
   if (!L.hazards) return set;
-  for (const k of barCells(L.hazards.filter(h => h.type === 'bar'), t)) set.add(k);
+  for (const k of moverCells(t)) set.add(k);
   for (const h of L.hazards) {
     if (h.type !== 'gate') continue;
     const phase = (((t + h.offset) % h.period) + h.period) % h.period / h.period;
@@ -1173,8 +1961,11 @@ function placeFood() {
     const k = key(x, y);
     if (taken.has(k) || wallSet.has(k) || haz.has(k) || doomed.has(k)) continue;
     // never strand the apple, hide it in a ferry, or drop it where the current
-    // would sweep you straight past it
-    if (!reachSet.has(k) || portalMap.has(k) || flowMap.has(k)) continue;
+    // would sweep you straight past it. Gravity is the exception: its push
+    // lands after you have eaten, so an apple inside a well is fair — and it
+    // is the only thing that makes you go in there.
+    if (!reachSet.has(k) || portalMap.has(k)) continue;
+    if (flowMap.has(k) && !gravSet.has(k)) continue;
     free.push({ x, y });
   }
   if (!free.length) { food = { x: -1, y: -1 }; return; }
@@ -1421,11 +2212,13 @@ function step() {
 
   promotePending();
 
-  // A sweeping bar can catch the body — you can see it coming, so dodge.
+  // A sweeping bar or a train can catch the body — both run on a visible path,
+  // so you can see them coming and dodge.
   // Gates are head-lethal only: a closing door never severs a snake mid-crossing,
   // otherwise any snake longer than the open window would be unwinnable.
-  const bars = barCells((L.hazards || []).filter(h => h.type === 'bar'), tick);
-  if (bars.size) for (const s of snake) if (bars.has(key(s.x, s.y))) return die('A sweeper caught you');
+  const movers = moverCells(tick);
+  if (movers.size) for (const s of snake) if (movers.has(key(s.x, s.y)))
+    return die((L.hazards || []).some(h => h.type === 'train') ? 'A train caught you' : 'A sweeper caught you');
   for (const s of snake) if (wallSet.has(key(s.x, s.y))) return die('The walls closed in');
 
   syncHud();
@@ -1477,7 +2270,7 @@ function die(cause) {
     const a = Math.random() * Math.PI * 2, sp = 0.8 + Math.random() * 3;
     particles.push({ x: snake[0].x + .5, y: snake[0].y + .5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, hue: 352 });
   }
-  const bk = 'L' + levelIndex;
+  const bk = ckey(levelIndex);
   if (!progress.best[bk] || score > progress.best[bk]) progress.best[bk] = score;
   Store.set('swt_progress', progress);
 
@@ -1490,7 +2283,7 @@ function die(cause) {
 }
 
 function clearLevel() {
-  const bk = 'L' + levelIndex;
+  const bk = ckey(levelIndex);
   if (!progress.best[bk] || score > progress.best[bk]) progress.best[bk] = score;
   progress.cleared[bk] = true;
   const list = tourList(L.tour);
@@ -1566,6 +2359,26 @@ function draw(alpha) {
   roundRect(1, 1, W - 2, H - 2, 15); ctx.stroke();
   ctx.restore();
 
+  /* Tube lines, drawn first because they are the floor. The whole point of a
+     train over a sweeping bar is that you can see the route it is bound to,
+     so the track is always visible even where no carriage is. */
+  for (const h of (L.hazards || [])) {
+    if (h.type !== 'train') continue;
+    ctx.save();
+    ctx.strokeStyle = h.colour || '#6ea8dc';
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = Math.max(3, CELL * 0.42);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    h.path.forEach(([x, y], i) => {
+      const cx = x * CELL + CELL / 2, cy = y * CELL + CELL / 2;
+      if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    });
+    if (h.loop) ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // ice — needs to read as a surface, not just an outlined box
   if (iceSet.size) {
     ctx.fillStyle = 'rgba(125,211,252,0.20)';
@@ -1588,26 +2401,66 @@ function draw(alpha) {
     outline(iceSet, 'rgba(224,242,254,0.7)', 2);
   }
 
-  // rivers — the direction has to be unmistakable, so chevrons drift downstream
+  /* Rivers and gravity wells share one simulation but must never share a look:
+     water is a surface you cross, gravity is a field you are inside. Chevrons
+     in both cases, because the direction has to be unmistakable. */
   if (flowMap.size) {
-    const keys = [...flowMap.keys()];
-    ctx.fillStyle = 'rgba(42,118,196,0.34)';
-    for (const k of keys) {
-      const [x, y] = k.split(',').map(Number);
-      ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+    const water = [...flowMap.keys()].filter(k => !gravSet.has(k));
+    if (water.length) {
+      ctx.fillStyle = 'rgba(42,118,196,0.34)';
+      for (const k of water) {
+        const [x, y] = k.split(',').map(Number);
+        ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      }
+      outline(new Set(water), 'rgba(140,205,255,0.45)', 1.5);
     }
-    outline(new Set(keys), 'rgba(140,205,255,0.45)', 1.5);
+    if (gravSet.size) {
+      // no fill and no outline — a field has no edge you can stand on, so it
+      // reads as a pull rather than as terrain you could mistake for a wall
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = 'rgba(139,92,246,0.14)';
+      for (const k of gravSet) {
+        const [x, y] = k.split(',').map(Number);
+        ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      }
+      ctx.restore();
+    }
+    if (escSet.size) {
+      ctx.fillStyle = 'rgba(245,179,1,0.16)';
+      for (const k of escSet) {
+        const [x, y] = k.split(',').map(Number);
+        ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      }
+      // the treads, so it reads as a moving staircase rather than a coloured floor
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245,179,1,0.30)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const k of escSet) {
+        const [x, y] = k.split(',').map(Number);
+        ctx.moveTo(x * CELL, y * CELL + CELL * 0.5); ctx.lineTo(x * CELL + CELL, y * CELL + CELL * 0.5);
+      }
+      ctx.stroke(); ctx.restore();
+      outline(escSet, 'rgba(250,204,21,0.45)', 1.5);
+    }
+
     ctx.save();
-    ctx.strokeStyle = 'rgba(200,235,255,0.6)';
     ctx.lineWidth = Math.max(1.2, CELL * 0.09);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const drift = ((performance.now() / 900) % 1 - 0.5) * CELL;
+    const pull  = ((performance.now() / 620) % 1) * CELL * 0.5;   // gravity drifts inward only
     for (const [k, d] of flowMap) {
       const [x, y] = k.split(',').map(Number);
-      if ((x + y) % 2) continue;                       // every other cell, or it reads as noise
-      const cx = x * CELL + CELL / 2 + d[0] * drift;
-      const cy = y * CELL + CELL / 2 + d[1] * drift;
-      const a = CELL * 0.18;
+      const grav = gravSet.has(k), isEsc = escSet.has(k);
+      // escalators are narrow, so every cell gets an arrow; fields and rivers
+      // get every other one, or they read as noise
+      if (!isEsc && (x + y) % 2) continue;
+      ctx.strokeStyle = isEsc ? 'rgba(253,224,71,0.75)'
+                      : grav  ? 'rgba(196,181,253,0.65)' : 'rgba(200,235,255,0.6)';
+      const off = grav ? pull : drift;
+      const cx = x * CELL + CELL / 2 + d[0] * off;
+      const cy = y * CELL + CELL / 2 + d[1] * off;
+      const a = CELL * (grav ? 0.15 : 0.18);
       ctx.beginPath();
       if (d[0]) { ctx.moveTo(cx - d[0] * a, cy - a); ctx.lineTo(cx, cy); ctx.lineTo(cx - d[0] * a, cy + a); }
       else      { ctx.moveTo(cx - a, cy - d[1] * a); ctx.lineTo(cx, cy); ctx.lineTo(cx + a, cy - d[1] * a); }
@@ -1665,6 +2518,18 @@ function draw(alpha) {
       ctx.shadowColor = 'rgba(244,63,94,0.8)'; ctx.shadowBlur = CELL * 0.7;
       ctx.fillStyle = '#f43f5e';
       for (const k of barCells(bars, t)) {
+        const [x, y] = k.split(',').map(Number);
+        roundRect(x * CELL + 2, y * CELL + 2, CELL - 4, CELL - 4, 4); ctx.fill();
+      }
+      ctx.restore();
+    }
+    // carriages, in the line's own colour so you can tell two trains apart
+    for (const h of L.hazards) {
+      if (h.type !== 'train') continue;
+      ctx.save();
+      ctx.shadowColor = h.colour || '#6ea8dc'; ctx.shadowBlur = CELL * 0.6;
+      ctx.fillStyle = h.colour || '#6ea8dc';
+      for (const k of trainCells(h, t)) {
         const [x, y] = k.split(',').map(Number);
         roundRect(x * CELL + 2, y * CELL + 2, CELL - 4, CELL - 4, 4); ctx.fill();
       }
@@ -1923,11 +2788,121 @@ const BRITAIN = [
 
 const MAPS = {
   world: { data: WORLD,   W: 370, H: 250, C0: 6, C1: 62, R0: 1, R1: 26, aspect: '37/25', r: 1.9, vx: 8, vy: 5 },
-  uk:    { data: BRITAIN, W: 300, H: 400, C0: 0, C1: 25, R0: 0, R1: 36, aspect: '3/4',   r: 2.6, vx: 5, vy: 7 }
+  uk:    { data: BRITAIN, W: 300, H: 400, C0: 0, C1: 25, R0: 0, R1: 36, aspect: '3/4',   r: 2.6, vx: 5, vy: 7 },
+  /* The solar tour has no coastline to draw, so its map is an orbital diagram:
+     the Sun in the corner and twelve arcs opening out from it. */
+  space: { kind: 'orbits', W: 340, H: 340, aspect: '1/1', sun: [0.04, 0.96], r0: 0.16, dr: 0.062 },
+  /* The Underground has no geography either. Its map is a tube diagram: every
+     segment horizontal, vertical or at forty-five degrees, like Beck's. */
+  metro: { kind: 'tube', W: 340, H: 340, aspect: '1/1', decor: [
+    { colour: '#f5b301', pts: [[0.04, 0.40], [0.18, 0.26], [0.52, 0.26], [0.70, 0.44], [0.96, 0.44]] },
+    { colour: '#ec4899', pts: [[0.10, 0.99], [0.10, 0.46], [0.34, 0.22], [0.62, 0.22], [0.78, 0.38], [0.78, 0.99]] },
+    { colour: '#22c55e', pts: [[0.00, 0.78], [0.30, 0.78], [0.46, 0.94], [0.99, 0.94]] }
+  ] }
 };
+
+/* Coloured lines and interchange circles, in place of the continents. */
+function buildTubeMap(M) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('worldSvg');
+  const W = M.W, H = M.H;
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  document.getElementById('mapWrap').style.aspectRatio = M.aspect;
+
+  const poly = (pts, colour, width, alpha) => {
+    const el = document.createElementNS(NS, 'polyline');
+    el.setAttribute('points', pts.map(p => `${(p[0] * W).toFixed(1)},${(p[1] * H).toFixed(1)}`).join(' '));
+    el.setAttribute('fill', 'none');
+    el.setAttribute('stroke', colour);
+    el.setAttribute('stroke-width', String(width));
+    el.setAttribute('stroke-linecap', 'round');
+    el.setAttribute('stroke-linejoin', 'round');
+    el.setAttribute('opacity', String(alpha));
+    svg.appendChild(el);
+  };
+
+  // other people's lines, running off the edges — a network, not a route
+  for (const d of (M.decor || [])) poly(d.pts, d.colour, 5, 0.3);
+
+  // the tour itself, as the one line you are riding
+  const route = tourList(currentTour).map(i => LEVELS[i].map);
+  poly(route, '#5aa9e6', 7, 0.95);
+
+  // interchange circles under the pins
+  for (const [x, y] of route) {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', (x * W).toFixed(1)); c.setAttribute('cy', (y * H).toFixed(1));
+    c.setAttribute('r', '6.5');
+    c.setAttribute('fill', '#0e1016');
+    c.setAttribute('stroke', '#dbeafe'); c.setAttribute('stroke-width', '2.4');
+    svg.appendChild(c);
+  }
+}
+
+/* Sun, orbits and a starfield, in place of the dot-matrix continents. */
+function buildOrbitMap(M) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('worldSvg');
+  const W = M.W, H = M.H;
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  document.getElementById('mapWrap').style.aspectRatio = M.aspect;
+
+  // a fixed starfield — seeded so it does not twitch every time you open the map
+  let s = 0x9e3779b9;
+  const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const stars = document.createElementNS(NS, 'g');
+  stars.setAttribute('fill', '#cdd9f2');
+  for (let i = 0; i < 90; i++) {
+    const el = document.createElementNS(NS, 'circle');
+    el.setAttribute('cx', (rnd() * W).toFixed(1));
+    el.setAttribute('cy', (rnd() * H).toFixed(1));
+    el.setAttribute('r', (0.5 + rnd() * 1.1).toFixed(2));
+    el.setAttribute('opacity', (0.25 + rnd() * 0.55).toFixed(2));
+    stars.appendChild(el);
+  }
+  svg.appendChild(stars);
+
+  const sx = M.sun[0] * W, sy = M.sun[1] * H;
+
+  // the orbits, drawn as sampled quarter arcs so they need no path arithmetic
+  const orbits = document.createElementNS(NS, 'g');
+  orbits.setAttribute('fill', 'none');
+  orbits.setAttribute('stroke', '#3d6ea8');
+  orbits.setAttribute('stroke-width', '0.6');
+  orbits.setAttribute('opacity', '0.5');
+  for (let i = 0; i < 12; i++) {
+    const R = (M.r0 + i * M.dr);
+    const pts = [];
+    for (let a = 0; a <= 90; a += 3) {
+      const t = a * Math.PI / 180;
+      pts.push(`${(sx + R * W * Math.cos(t)).toFixed(1)},${(sy - R * H * Math.sin(t)).toFixed(1)}`);
+    }
+    const el = document.createElementNS(NS, 'polyline');
+    el.setAttribute('points', pts.join(' '));
+    orbits.appendChild(el);
+  }
+  svg.appendChild(orbits);
+
+  // the Sun, cut off by the corner the way it is on any orrery diagram
+  const glow = document.createElementNS(NS, 'circle');
+  glow.setAttribute('cx', sx.toFixed(1)); glow.setAttribute('cy', sy.toFixed(1));
+  glow.setAttribute('r', '46'); glow.setAttribute('fill', '#f5b301'); glow.setAttribute('opacity', '0.13');
+  svg.appendChild(glow);
+  const sun = document.createElementNS(NS, 'circle');
+  sun.setAttribute('cx', sx.toFixed(1)); sun.setAttribute('cy', sy.toFixed(1));
+  sun.setAttribute('r', '22'); sun.setAttribute('fill', '#fbd24e');
+  svg.appendChild(sun);
+}
 
 function buildMap() {
   const M = MAPS[currentTour];
+  const wrap = document.getElementById('mapWrap');
+  wrap.classList.toggle('space', M.kind === 'orbits');
+  wrap.classList.toggle('metro', M.kind === 'tube');
+  if (M.kind === 'orbits') { buildOrbitMap(M); buildRoute(M.W, M.H); return; }
+  if (M.kind === 'tube')   { buildTubeMap(M); return; }   // the route is the line itself
   const MAP_W = M.W, MAP_H = M.H;
   const svg = document.getElementById('worldSvg');
   const NS = 'http://www.w3.org/2000/svg';
@@ -1971,7 +2946,13 @@ function buildMap() {
   }
   svg.appendChild(dots);
 
-  // dashed route through the tour, in order
+  buildRoute(MAP_W, MAP_H);
+}
+
+/* dashed route through the tour, in order */
+function buildRoute(MAP_W, MAP_H) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('worldSvg');
   const path = tourList(currentTour)
     .map(i => `${(LEVELS[i].map[0] * MAP_W).toFixed(1)},${(LEVELS[i].map[1] * MAP_H).toFixed(1)}`).join(' ');
   const route = document.createElementNS(NS, 'polyline');
@@ -1992,7 +2973,7 @@ function buildPins() {
     const lv = LEVELS[i];
     const locked = !isUnlocked(i);
     const b = document.createElement('button');
-    b.className = 'pin' + (locked ? ' locked' : '') + (progress.cleared['L' + i] ? ' cleared' : '')
+    b.className = 'pin' + (locked ? ' locked' : '') + (progress.cleared[ckey(i)] ? ' cleared' : '')
       + (i === selIndex ? ' sel' : '');
     b.style.left = (lv.map[0] * 100) + '%';
     b.style.top = (lv.map[1] * 100) + '%';
@@ -2009,7 +2990,7 @@ function selectCity(i) {
   const locked = !isUnlocked(i);
   const pos = tourPos(i);
   const list = tourList(lv.tour);
-  const best = progress.best['L' + i] || 0;
+  const best = progress.best[ckey(i)] || 0;
   document.getElementById('ccMeta').textContent = 'STOP ' + (pos + 1) + ' · ' + lv.country.toUpperCase();
   const cityEl = document.getElementById('ccCity');
   cityEl.textContent = lv.city;
@@ -2021,7 +3002,7 @@ function selectCity(i) {
   document.getElementById('ccBest').textContent = best ? 'BEST ' + best : '';
   const play = document.getElementById('ccPlay');
   play.disabled = locked;
-  play.textContent = locked ? 'Locked' : (progress.cleared['L' + i] ? 'Replay' : 'Play');
+  play.textContent = locked ? 'Locked' : (progress.cleared[ckey(i)] ? 'Replay' : 'Play');
   buildPins();
 }
 
@@ -2078,7 +3059,7 @@ function shareDaily() {
 function nextCity(tour) {
   const list = tourList(tour || currentTour);
   const open = Math.min(progress.unlocked[tour || currentTour], list.length);
-  for (let p = 0; p < open; p++) if (!progress.cleared['L' + list[p]]) return list[p];
+  for (let p = 0; p < open; p++) if (!progress.cleared[ckey(list[p])]) return list[p];
   return list[Math.max(0, open - 1)];
 }
 
@@ -2088,8 +3069,7 @@ function goHome() {
   const n = nextCity();
   document.getElementById('homeHint').textContent =
     TOURS[currentTour] + ' · next stop ' + LEVELS[n].city;
-  document.getElementById('btnWorld').classList.toggle('on', currentTour === 'world');
-  document.getElementById('btnUK').classList.toggle('on', currentTour === 'uk');
+  buildTourRow();
 
   const d = Daily.load(), today = Daily.dateKey();
   const dCity = LEVELS[Daily.cityFor(null, LEVELS.length)].city;
@@ -2097,7 +3077,7 @@ function goHome() {
     ? dCity + ' · best today ' + d.best + (d.streak > 1 ? ' · ' + d.streak + ' day streak' : '')
     : dCity + ' · not played today';
   const list = tourList(currentTour);
-  const started = progress.unlocked[currentTour] > 1 || progress.cleared['L' + list[0]];
+  const started = progress.unlocked[currentTour] > 1 || progress.cleared[ckey(list[0])];
   document.getElementById('btnPlay').textContent = started ? 'Continue' : 'Play';
   show('ovHome');
 }
@@ -2141,8 +3121,18 @@ document.getElementById('btnQuit1').onclick = goMap;
 document.getElementById('btnQuit2').onclick = goMap;
 document.getElementById('btnQuit3').onclick = goMap;
 document.getElementById('btnHome').onclick = () => { SFX.ui(); goHome(); };
-document.getElementById('btnWorld').onclick = () => { SFX.unlock(); SFX.ui(); goMap('world'); };
-document.getElementById('btnUK').onclick = () => { SFX.unlock(); SFX.ui(); goMap('uk'); };
+/* One button per tour, built from TOURS — adding a tour adds its button. */
+function buildTourRow() {
+  const row = document.getElementById('tourRow');
+  row.innerHTML = '';
+  for (const t of Object.keys(TOURS)) {
+    const b = document.createElement('button');
+    b.className = 'btn ghost tourbtn' + (currentTour === t ? ' on' : '');
+    b.textContent = TOUR_SHORT[t];
+    b.onclick = () => { SFX.unlock(); SFX.ui(); goMap(t); };
+    row.appendChild(b);
+  }
+}
 document.getElementById('btnPlay').onclick = () => { SFX.unlock(); startLevel(nextCity(), false); };
 document.getElementById('btnDaily').onclick = () => { SFX.unlock(); startDaily(); };
 document.getElementById('dqRetry').onclick = () => startDaily();
@@ -2202,7 +3192,9 @@ window.__snake = {
            get contextState() { return SFX.contextState; }, toggle: toggleSound },
   get screen() { return screen; }, get queuedLen() { return queued.length; }, goHome, goMap, nextCity,
   get controls() { return controls; }, setControls(m) { controls = m; Store.set('swt_controls', m); },
-  get flowCells() { return flowMap; }, fogCells, get tour() { return currentTour; },
+  get flowCells() { return flowMap; }, get gravCells() { return gravSet; },
+  get escCells() { return escSet; }, trainCells, moverCells,
+  fogCells, get tour() { return currentTour; },
   tourList, tourPos, isUnlocked, goMapTour: goMap,
   turnRelative,
   get daily() { return daily; }, get runMoves() { return runMoves; }, get runSeed() { return runSeed; },
@@ -2212,12 +3204,6 @@ window.__snake = {
 
 /* Register the service worker so the game installs to the home screen and runs
    offline. Silently skipped when opened from file://, where SWs are not allowed. */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-}
-
-/* Register the service worker so the game installs to the home screen and runs
-   offline. Silently skipped from file://, where service workers are not allowed. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
